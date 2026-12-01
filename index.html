@@ -757,6 +757,7 @@
   .cal-day.today .num{color:var(--accent);font-weight:800;}
   .cal-day.blocked{background:var(--danger-soft);border-color:transparent;}
   .cal-day .num{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;}
+  .cal-xmas{font-family:'Inter',sans-serif;font-size:13px;margin-left:3px;}
   .cal-day .count{margin-top:7px;font-size:9.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:2px 7px;display:inline-flex;align-items:center;gap:4px;}
   .cal-day .count .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);}
   @media(max-width:640px){ .cal-grid{grid-auto-rows:78px;gap:3px;} .cal-day{padding:5px;overflow:hidden;} .cal-day-cliente{font-size:8.5px;} .cal-legend{display:none;} }
@@ -1605,6 +1606,7 @@
   @keyframes xmasCae{0%{transform:translate3d(0,-10px,0)}50%{transform:translate3d(var(--dx),55vh,0)}100%{transform:translate3d(0,108vh,0)}}
   @media (prefers-reduced-motion:reduce){.xmas-nieve{display:none}}
   .xmas-chip{font-size:13px;font-weight:700;font-family:'Inter',sans-serif;background:#C8202F;color:#fff;border-radius:20px;padding:4px 12px;white-space:nowrap;box-shadow:0 2px 8px rgba(200,32,47,.45);}
+  @media print{.xmas-nieve{display:none !important}}
   @keyframes xmasBalanceo{0%,100%{rotate:0deg}50%{rotate:3deg}}
   @media (prefers-reduced-motion:reduce){.xmas-gorro{animation:none}}
 </style>
@@ -7389,7 +7391,9 @@ function setView(v){
 function shiftMonth(n){ calMonthDate.setMonth(calMonthDate.getMonth()+n); cerrarHorariosDia(); renderCalendar(); }
 function renderCalendar(){
   var y=calMonthDate.getFullYear(), m=calMonthDate.getMonth();
-  document.getElementById('calTitle').textContent = MESES[m]+' '+y;
+  var fest = !!(window.navidadActiva_ && window.navidadActiva_());
+  document.getElementById('calTitle').textContent = (fest && m===11 ? '🎄 ' : '')+MESES[m]+' '+y;
+  var FEST_DIA = {'11-24':['🎄','Nochebuena'],'11-25':['🎅','Navidad'],'11-31':['🥂','Fin de año'],'0-1':['🎆','Año Nuevo'],'0-6':['👑','Reyes']};
   var first=new Date(y,m,1);
   var offset=(first.getDay()+6)%7;
   var lastDate=new Date(y,m+1,0).getDate();
@@ -7417,7 +7421,8 @@ function renderCalendar(){
     if(esVistaCompacta && entregasDia.length > MAX_CHIPS_POR_DIA_){
       clientesHtml += '<div class="cal-day-cliente mas">+'+(entregasDia.length-MAX_CHIPS_POR_DIA_)+' más</div>';
     }
-    html+='<div class="'+cls+'" onclick="verHorariosDia('+y+','+m+','+d+')"><div class="num">'+d+'</div>'+clientesHtml+'</div>';
+    var fd = fest ? FEST_DIA[m+'-'+d] : null;
+    html+='<div class="'+cls+'" onclick="verHorariosDia('+y+','+m+','+d+')"><div class="num">'+d+(fd?' <span class="cal-xmas" title="'+fd[1]+'">'+fd[0]+'</span>':'')+'</div>'+clientesHtml+'</div>';
   }
   document.getElementById('calGrid').innerHTML=html;
 }
