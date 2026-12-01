@@ -757,7 +757,7 @@
   .cal-day.today .num{color:var(--accent);font-weight:800;}
   .cal-day.blocked{background:var(--danger-soft);border-color:transparent;}
   .cal-day .num{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;}
-  .cal-xmas{font-family:'Inter',sans-serif;font-size:13px;margin-left:3px;}
+  .cal-xmas{display:inline-flex;vertical-align:-2px;margin-left:3px;}
   .cal-day .count{margin-top:7px;font-size:9.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:20px;padding:2px 7px;display:inline-flex;align-items:center;gap:4px;}
   .cal-day .count .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);}
   @media(max-width:640px){ .cal-grid{grid-auto-rows:78px;gap:3px;} .cal-day{padding:5px;overflow:hidden;} .cal-day-cliente{font-size:8.5px;} .cal-legend{display:none;} }
@@ -1607,6 +1607,12 @@
   @media (prefers-reduced-motion:reduce){.xmas-nieve{display:none}}
   .xmas-chip{font-size:13px;font-weight:700;font-family:'Inter',sans-serif;background:#C8202F;color:#fff;border-radius:20px;padding:4px 12px;white-space:nowrap;box-shadow:0 2px 8px rgba(200,32,47,.45);}
   @media print{.xmas-nieve{display:none !important}}
+  .tv-xmas-guirnalda{position:absolute;left:0;right:0;top:0;height:calc(var(--tvu)*7.2);background-repeat:repeat-x;background-position:left top;background-size:auto 100%;pointer-events:none;z-index:4;filter:drop-shadow(0 3px 3px rgba(20,30,50,.22));}
+  #tvSingleWrap .tv3-escena.xmas-tv > .tv3-top{margin-top:calc(var(--tvu)*2.6);}
+  .tv-xmas-nieve{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3;border-radius:inherit;}
+  .tv-xmas-nieve i{position:absolute;top:-14px;display:block;border-radius:50%;background:#fff;box-shadow:0 0 0 1.2px rgba(150,175,215,.55),0 0 6px 1px rgba(255,255,255,.9);animation:xmasCae linear infinite;}
+  .xmas-chip{display:inline-flex;align-items:center;gap:7px;}
+  .xmas-chip svg{width:13px;height:13px;flex:none;}
   @keyframes xmasBalanceo{0%,100%{rotate:0deg}50%{rotate:3deg}}
   @media (prefers-reduced-motion:reduce){.xmas-gorro{animation:none}}
 </style>
@@ -1942,7 +1948,7 @@
   #viewTv #tvSingleWrap .tv3-escena > .tv3-top,#viewTv #tvSingleWrap .tv3-escena > .tv3-body,#viewTv.tv-claro #tvSingleWrap .tv3-escena > .tv-single-top{position:relative;z-index:1;background:transparent !important;}
   #tvSingleWrap .tv3-escena > .tv3-body{flex:1;}
   #tvSingleWrap .tv3-salon{position:absolute;top:0;bottom:0;left:46%;right:0;z-index:0;overflow:hidden;border-radius:0;background:linear-gradient(180deg,#F4F6F9 0%,#E9EDF2 55%,#F7F8FA 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 18%);mask-image:linear-gradient(90deg,transparent 0%,#000 18%);}
-  #tvSingleWrap .tv3-salon.tv3-foto{left:44%;top:calc(var(--tvu)*12.5);border-top-left-radius:28px;background-size:cover;background-position:center 22%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%);mask-image:linear-gradient(90deg,transparent 0%,#000 14%);}
+  #tvSingleWrap .tv3-salon.tv3-foto{left:42%;top:calc(var(--tvu)*11);border-top-left-radius:0;background-size:cover;background-position:center 22%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 20%),linear-gradient(180deg,transparent 0%,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 20%),linear-gradient(180deg,transparent 0%,#000 14%);mask-composite:intersect;}
   #tvSingleWrap .tv3-luces{position:absolute;left:0;right:0;top:4%;height:12%;display:flex;justify-content:space-around;padding:0 12%;}
   #tvSingleWrap .tv3-luces i{width:calc(var(--tvu)*3);height:calc(var(--tvu)*1.2);border-radius:50%;background:#FFFFFF;box-shadow:0 0 calc(var(--tvu)*3) calc(var(--tvu)*1.2) rgba(255,255,255,.95);}
   #tvSingleWrap .tv3-vidrios{position:absolute;left:0;right:0;top:16%;height:58%;background:repeating-linear-gradient(90deg, rgba(255,255,255,.0) 0, rgba(255,255,255,.0) calc(9% - 3px), rgba(160,172,190,.35) calc(9% - 3px), rgba(160,172,190,.35) 9%),linear-gradient(180deg,#DCE3EC 0%,#EEF2F6 100%);filter:blur(1.5px);opacity:.9;}
@@ -1960,6 +1966,59 @@
   #tvSingleWrap .tv3-chispa i:nth-child(3){left:80%;transform:rotate(42deg);height:calc(var(--tvu)*2.6);}
   #tvSingleWrap .tv3-img{position:relative;max-height:calc(var(--tvu)*56);max-width:62%;margin-left:6%;object-fit:contain;filter:drop-shadow(0 24px 28px rgba(16,24,40,.22));animation:tv2Flota 5s ease-in-out infinite;}
   #tvSingleWrap .tv3-logo-grande{position:relative;width:min(40%,calc(var(--tvu)*28));margin:0 0 14% 10%;object-fit:contain;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 50px -20px rgba(16,24,40,.3);}
+  /* ===== TV maestro: oscuro 16:9, todo en cqw (escala a Full HD / 4K) ===== */
+  #viewTv #tvSingleWrap.tvm-on{background:#050A18 !important;border:0 !important;box-shadow:none !important;padding:0 !important;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  #tvSingleWrap .tvm{position:relative;overflow:hidden;container-type:size;width:100%;height:var(--tv-alto, 80vh);background:#02112B;color:#fff;font-family:'Space Grotesk','Inter',sans-serif;}
+  #tvSingleWrap .tvm::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(min(100cqw,100cqh*16/9*1.08)*.108);background:linear-gradient(90deg,#012A59,#002752);border-top:1px solid rgba(80,140,255,.25);}
+  #tvSingleWrap .tvm-stage{position:absolute;right:0;bottom:0;width:min(100cqw,calc(100cqh*16/9*1.08));aspect-ratio:16/9;container-type:inline-size;--crop:max(0px,calc(100cqw*9/16 - 100cqh));}
+  #tvSingleWrap .tvm *{box-sizing:border-box;}
+  #tvSingleWrap .tvm-fondo,#tvSingleWrap .tvm-fondo>*{position:absolute;inset:0;}
+  #tvSingleWrap .tvm-foto{background-size:100% 100%;background-position:center;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%),linear-gradient(180deg,transparent 0,#000 5%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 4%),linear-gradient(180deg,transparent 0,#000 5%);mask-composite:intersect;}
+  #tvSingleWrap .tvm-fam{background:none;border:0;color:rgba(255,255,255,.28);cursor:pointer;vertical-align:middle;margin-left:1cqw;padding:0;}
+  #tvSingleWrap .tvm-fam:hover{color:#fff;}
+  #tvSingleWrap .tvm-fam .material-symbols-outlined{font-size:1.8cqw;}
+  #tvSingleWrap .tvm-top{position:absolute;left:3.4cqw;right:3.4cqw;top:calc(2.8cqw + var(--crop)*.3);display:flex;justify-content:space-between;align-items:flex-start;z-index:3;}
+  #tvSingleWrap .tvm-nav .tvm-top{top:calc(5.6cqw + var(--crop)*.3);}
+  #tvSingleWrap .tvm-nav .tvm-marcas{margin-left:5cqw;}
+  #tvSingleWrap .tvm-marcas{display:flex;align-items:center;gap:1.6cqw;}
+  #tvSingleWrap .tvm-gp{height:3.2cqw;width:auto;filter:brightness(0) invert(1);}
+  #tvSingleWrap .tvm-sep{width:.12cqw;height:3.4cqw;background:rgba(255,255,255,.35);}
+  #tvSingleWrap .tvm-logo{height:3.4cqw;width:auto;}
+  #tvSingleWrap .tvm-logo-peugeot,#tvSingleWrap .tvm-logo-citroen{filter:brightness(0) invert(1);}
+  #tvSingleWrap .tvm-hora{text-align:right;}
+  #tvSingleWrap .tvm-hora,#tvSingleWrap .tvm-cliente,#tvSingleWrap .tvm-auto{text-shadow:0 .1cqw .8cqw rgba(0,0,0,.65);}
+  #tvSingleWrap .tvm-hora .h{font-size:3.8cqw;font-weight:700;line-height:1;letter-spacing:.02em;}
+  #tvSingleWrap .tvm-hora .d{font-size:1.45cqw;margin-top:.5cqw;color:rgba(255,255,255,.85);text-transform:capitalize;}
+  #tvSingleWrap .tvm-info{position:absolute;left:3.4cqw;top:calc(10cqw + var(--crop)*.3);width:54cqw;z-index:3;}
+  #tvSingleWrap .tvm-nav .tvm-info{top:calc(13cqw + var(--crop)*.3);}
+  #tvSingleWrap .tvm-hola{display:flex;align-items:center;gap:1cqw;font-size:2.6cqw;font-weight:700;line-height:1;}
+  #tvSingleWrap .tvm-barra{width:.8cqw;height:2.8cqw;background:var(--m-acc);transform:skewX(-18deg);}
+  #tvSingleWrap .tvm-subr{display:block;width:12cqw;height:.8cqw;margin:.3cqw 0 .7cqw 1.8cqw;color:var(--m-acc);}
+  #tvSingleWrap .tvm-cliente{font-size:4.3cqw;font-weight:800;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;}
+  #tvSingleWrap .tvm-auto{margin-top:.9cqw;font-size:1.6cqw;color:rgba(255,255,255,.9);}
+  #tvSingleWrap .tvm-auto b{font-weight:700;}
+  #tvSingleWrap .tvm-vin{color:rgba(255,255,255,.7);letter-spacing:.02em;}
+  #tvSingleWrap .tvm-ojo{background:none;border:0;color:rgba(255,255,255,.35);cursor:pointer;vertical-align:middle;padding:0;}
+  #tvSingleWrap .tvm-ojo .material-symbols-outlined{font-size:1.6cqw;}
+  #tvSingleWrap .tvm-cards{margin-top:1.6cqw;display:grid;grid-template-columns:1fr 1fr;gap:.8cqw 1cqw;max-width:40cqw;}
+  #tvSingleWrap .tvm-card{display:flex;align-items:center;gap:1cqw;padding:.7cqw 1.2cqw;border-radius:1cqw;background:rgba(14,28,64,.72);border:.08cqw solid rgba(120,160,255,.22);backdrop-filter:blur(4px);}
+  #tvSingleWrap .tvm-card:first-child{grid-column:1/-1;}
+  #tvSingleWrap .tvm-ic{font-size:2.3cqw;color:var(--m-acc);flex:none;}
+  #tvSingleWrap .tvm-nav .tvm-ic{color:#E3B661;}
+  #tvSingleWrap .tvm-lbl{display:block;font-size:1cqw;color:rgba(255,255,255,.62);}
+  #tvSingleWrap .tvm-card b{display:block;font-size:1.5cqw;font-weight:700;line-height:1.15;}
+  #tvSingleWrap .tvm-pie{position:absolute;left:0;right:0;bottom:0;height:19%;display:flex;align-items:center;gap:1.6cqw;padding:1.4cqw 22cqw 0 5cqw;z-index:3;}
+    #tvSingleWrap .tvm-pie-ic{width:3.2cqw;height:3.2cqw;color:var(--m-acc);flex:none;}
+  #tvSingleWrap .tvm-nav .tvm-pie-ic{color:#E3B661;}
+  #tvSingleWrap .tvm-frase{flex:1;min-width:0;}
+  #tvSingleWrap .tvm-frase-txt{display:block;font-size:1.7cqw;font-weight:600;line-height:1.2;transition:opacity .4s;}
+  #tvSingleWrap .tvm-dots{display:flex;gap:.5cqw;}
+  #tvSingleWrap .tvm-dots i{width:.6cqw;height:.6cqw;border-radius:50%;background:rgba(255,255,255,.3);}
+  #tvSingleWrap .tvm-dots i.on{background:var(--m-acc);}
+  #tvSingleWrap .tvm-nav .tvm-dots i.on{background:#E3B661;}
+  #tvSingleWrap .tvm-tema{position:absolute;right:.8cqw;top:.8cqw;z-index:5;background:none;border:0;color:rgba(255,255,255,.18);cursor:pointer;}
+  #tvSingleWrap .tvm-tema:hover{color:#fff;}
+  #tvSingleWrap .tvm-tema .material-symbols-outlined{font-size:1.6cqw;}
   #tvSingleWrap .tv3-pie{position:relative;background:#0E1A33;padding:calc(var(--tvu)*1.6) clamp(18px,4cqw,64px) calc(var(--tvu)*1.3);display:flex;flex-direction:column;align-items:center;gap:calc(var(--tvu)*1);overflow:hidden;}
   #tvSingleWrap .tv3-pie::before,#tvSingleWrap .tv3-pie::after{content:'';position:absolute;top:0;bottom:0;width:30%;background:var(--tv-accent);}
   #tvSingleWrap .tv3-pie::before{left:0;clip-path:polygon(0 55%,100% 0,100% 10%,0 78%);}
@@ -6296,7 +6355,7 @@ var tvFraseIdx = 0, _tvFraseTimer = null;
 function tvFrases_(marcaLabel, esMoto){
   var m = marcaLabel || 'vehículo';
   var fest = (window.navidadActiva_ && window.navidadActiva_()) ? [
-    '🎄 ¡Felices Fiestas!\nGracias por elegir '+m+'.',
+    '¡Felices Fiestas!\nGracias por elegir '+m+'.',
     'Que estas fiestas te encuentren\nestrenando tu '+m+'.'
   ] : [];
   return fest.concat([
@@ -6327,11 +6386,72 @@ if(!_tvFraseTimer) _tvFraseTimer = setInterval(tvRotarFrase_, 7000);
 // ---- VIN visible u oculto (se guarda en esta pantalla) ----
 function tvOcultarVin_(){ try{ return localStorage.getItem('tvOcultarVin')==='1'; }catch(e){ return false; } }
 function toggleTvVin_(){ try{ localStorage.setItem('tvOcultarVin', tvOcultarVin_()?'0':'1'); }catch(e){} tvRenderSingleCard(); }
+function tvDecorarNavidad_(){
+  var esc = document.querySelector('#tvSingleWrap .tv3-escena'); if(!esc || esc.querySelector('.tv-xmas-guirnalda')) return;
+  var seed = 7, rnd = function(){ seed = (seed*9301+49297)%233280; return seed/233280; };
+  var B = function(t,a,b,c){ return (1-t)*(1-t)*a+2*(1-t)*t*b+t*t*c; };
+  var agujas = '';
+  for(var k=0;k<46;k++){
+    var t = k/45, x = B(t,0,130,260), y = B(t,4,40,4), ang = (rnd()*120-60)*Math.PI/180 + Math.PI/2, l = 5+rnd()*5;
+    agujas += '<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+Math.cos(ang)*l).toFixed(1)+'" y2="'+(y+Math.sin(ang)*l).toFixed(1)+'" stroke="'+(rnd()>.5?'#2A6B3B':'#4F9C62')+'" stroke-width="2.2" stroke-linecap="round"/>';
+  }
+  var bola = function(cx,cy,id,c1,c2){
+    return '<line x1="'+cx+'" y1="'+(cy-13)+'" x2="'+cx+'" y2="'+(cy-7)+'" stroke="#B88A2A" stroke-width="1.2"/><rect x="'+(cx-2.6)+'" y="'+(cy-9)+'" width="5.2" height="3.4" rx="1" fill="#D9A441"/>'+
+      '<circle cx="'+cx+'" cy="'+cy+'" r="7.4" fill="url(#'+id+')"/><ellipse cx="'+(cx-2.4)+'" cy="'+(cy-2.8)+'" rx="2.3" ry="1.5" fill="#fff" opacity=".6"/>';
+  };
+  var grad = function(id,c1,c2){ return '<radialGradient id="'+id+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></radialGradient>'; };
+  var baya = function(x,y){ return '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#C8202F"/><circle cx="'+(x+4.5)+'" cy="'+(y+1.5)+'" r="2.2" fill="#C8202F"/><circle cx="'+(x-3.5)+'" cy="'+(y+2)+'" r="2" fill="#A81826"/>'; };
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 52"><defs>'+grad('r','#FF6B76','#B81C2C')+grad('g','#FFE9A8','#C99A2E')+grad('w','#FFFFFF','#CBD5E3')+'</defs>'+
+    '<path d="M-2 4Q130 40 262 4" fill="none" stroke="#215C32" stroke-width="10" stroke-linecap="round"/>'+
+    '<path d="M-2 4Q130 40 262 4" fill="none" stroke="#3A8350" stroke-width="5.5" stroke-linecap="round"/>'+agujas+
+    bola(65,31,'r')+bola(130,38,'g')+bola(195,31,'w')+baya(2,6)+baya(258,6)+'</svg>';
+  var g = document.createElement('div'); g.className = 'tv-xmas-guirnalda'; g.setAttribute('aria-hidden','true');
+  g.style.backgroundImage = 'url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")';
+  esc.classList.add('xmas-tv'); esc.appendChild(g);
+  var n = document.createElement('div'); n.className = 'tv-xmas-nieve'; n.setAttribute('aria-hidden','true');
+  for(var i=0;i<34;i++){
+    var f = document.createElement('i'), t2 = 3+Math.random()*4;
+    f.style.cssText = 'left:'+(Math.random()*100).toFixed(1)+'%;width:'+t2.toFixed(1)+'px;height:'+t2.toFixed(1)+'px;opacity:'+(.55+Math.random()*.4).toFixed(2)+';animation-duration:'+(11+Math.random()*12).toFixed(1)+'s;animation-delay:-'+(Math.random()*20).toFixed(1)+'s;--dx:'+Math.round(Math.random()*80-40)+'px';
+    n.appendChild(f);
+  }
+  esc.appendChild(n);
+}
+// ===== Pantalla TV "maestro" (fondo oscuro, 16:9) — Chevrolet / Peugeot / Citroën, corporativa y navideña =====
+var TV_MAESTRO_ = {chevrolet:{acc:'#2F7BFF',fondo:'#08122B',fondo2:'#0F2350'}}; // Peugeot / Citroën / Honda / DFSK: sin este diseño por ahora (siguen con el anterior)
+function tvFamKey_(r){ return 'tvFamilia:'+(r.id||(r.cliente+'|'+r.fecha+'|'+r.hora)); }
+function tvFamilia_(r){ try{ return localStorage.getItem(tvFamKey_(r))||''; }catch(e){ return ''; } }
+function tvFamiliaEditar_(){ var r = tvHoyRows[tvSingleIdx]; if(!r) return; var v = window.prompt('Apellido de la familia (vacío = mostrar el nombre del cliente):', tvFamilia_(r)); if(v===null) return; v = v.trim(); try{ if(v) localStorage.setItem(tvFamKey_(r), v); else localStorage.removeItem(tvFamKey_(r)); }catch(e){} tvRenderSingleCard(); }
+function tvTema_(){ var t=null; try{ t=localStorage.getItem('tvTema'); }catch(e){} if(t==='corp'||t==='navidad') return t; return (window.navidadActiva_ && window.navidadActiva_()) ? 'navidad' : 'corp'; }
+function tvCambiarTema_(){ try{ localStorage.setItem('tvTema', tvTema_()==='navidad'?'corp':'navidad'); }catch(e){} tvRenderSingleCard(); }
+function tvMaestroHtml_(r,b,d,fechaTxt,hoyTxt,frases){
+  var m = TV_MAESTRO_[r.marca], nav = tvTema_()==='navidad', fam = tvFamilia_(r);
+  if(!nav) frases = frases.filter(function(f){ return !/fiestas|navid/i.test(f); }); if(!frases.length) frases = ['Gracias por elegir '+b.label+'.'];
+  var dato = function(ic,lbl,val){ return '<div class="tvm-card"><span class="tvm-ic material-symbols-outlined">'+ic+'</span><div><span class="tvm-lbl">'+lbl+'</span><b>'+cfgEsc_(val)+'</b></div></div>'; };
+  var foto = 'assets/tv/foto-'+r.marca+'-'+(nav?'navidad':'corp')+'.jpg';
+  return '<div class="tvm tvm-'+r.marca+(nav?' tvm-nav':' tvm-corp')+'" style="--m-acc:'+m.acc+';--m-f1:'+m.fondo+';--m-f2:'+m.fondo2+'">'+
+    '<div class="tvm-stage">'+
+    '<div class="tvm-fondo" aria-hidden="true"><div class="tvm-foto" style="background-image:url(\''+foto+'\')"></div></div>'+
+    '<div class="tvm-top"><div class="tvm-marcas"><img class="tvm-gp" src="assets/logos/logo-grupoparis-wordmark.png" alt="Grupo París"><span class="tvm-sep"></span><img class="tvm-logo tvm-logo-'+r.marca+'" src="'+b.logo+'" alt="'+b.label+'"></div>'+
+      '<div class="tvm-hora"><div class="h" id="tvSingleReloj">'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</div><div class="d">'+fechaTxt+'</div></div></div>'+
+    '<div class="tvm-info">'+
+      '<div class="tvm-hola"><span class="tvm-barra"></span>'+(r.entregada?'¡Felicitaciones!':'¡Bienvenidos!')+'</div>'+
+      '<svg class="tvm-subr" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 80 3, 200 2, 296 8" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'+
+      '<div class="tvm-cliente">'+(fam ? 'Familia '+cfgEsc_(tituloCaso_(fam)) : cfgEsc_(tituloCaso_(r.cliente)))+'<button class="tvm-fam" onclick="tvFamiliaEditar_()" title="Poner Familia + apellido"><span class="material-symbols-outlined">family_restroom</span></button></div>'+
+      '<div class="tvm-auto">Tu <b>'+cfgEsc_(b.label)+'</b> '+cfgEsc_(r.modelo||'')+(r.chasis ? (tvOcultarVin_() ? '' : ' <span class="tvm-vin">| VIN '+cfgEsc_(r.chasis)+'</span>')+' <button class="tvm-ojo" onclick="toggleTvVin_()" title="'+(tvOcultarVin_()?'Mostrar VIN':'Ocultar VIN')+'"><span class="material-symbols-outlined">'+(tvOcultarVin_()?'visibility':'visibility_off')+'</span></button>' : '')+'</div>'+
+      '<div class="tvm-cards">'+dato('calendar_month','Entrega',hoyTxt)+dato('location_on','Sucursal', r.sucursal&&r.sucursal!=='default'?r.sucursal:'—')+dato('person','Asesor', r.vendedor?tituloCaso_(r.vendedor):'—')+dato('groups','Acompañante', r.administrativo?tituloCaso_(r.administrativo):'—')+(r.color?dato('palette','Color',tituloCaso_(r.color)):'')+'</div>'+
+    '</div>'+
+    '<div class="tvm-pie"><svg class="tvm-pie-ic" viewBox="0 0 40 40" aria-hidden="true">'+(nav?'<path d="M20 3 L30 17 H25 L34 29 H6 L15 17 H10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="29" width="4" height="6" fill="currentColor"/>':'<path d="M6 26 L10 17 Q12 13 17 13 H25 Q29 13 31 17 L35 26 V31 H6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="31" r="3" fill="currentColor"/><circle cx="28" cy="31" r="3" fill="currentColor"/>')+'</svg>'+
+      '<div class="tvm-frase"><span class="tvm-frase-txt" id="tvFraseTxt">'+cfgEsc_(frases[tvFraseIdx]).replace(/\n/g,'<br>')+'</span></div>'+
+      '<div class="tvm-dots">'+frases.map(function(_,i){ return '<i class="'+(i===tvFraseIdx?'on':'')+'"></i>'; }).join('')+'</div></div>'+
+    '<button class="tvm-tema" onclick="tvCambiarTema_()" title="Cambiar entre versión corporativa y navideña"><span class="material-symbols-outlined">'+(nav?'business':'celebration')+'</span></button>'+
+  '</div></div>';
+}
 function tvRenderSingleCard(){
   var wrap = document.getElementById('tvSingleWrap');
   var vtvC = document.getElementById('viewTv'); if(vtvC && tvMode==='single') vtvC.classList.add('tv-claro');
   if(!wrap) return;
   if(!tvHoyRows.length){
+    wrap.classList.remove('tvm-on');
     wrap.style.setProperty('--tvb', 'var(--accent)');
     wrap.innerHTML = '<div class="tv-single-empty"><img src="'+LOGO_GRUPOPARIS_WORDMARK+'" alt="Grupo París" style="height:clamp(40px,7vh,80px);width:auto;margin-bottom:18px;"><br>'+(window._tvHayEntregadasHoy ? '¡Todas las entregas de hoy ya se realizaron! 🎉' : 'No hay entregas programadas para hoy')+'</div>';
     setTimeout(tvAjustarAlto_, 0);
@@ -6356,6 +6476,8 @@ function tvRenderSingleCard(){
   var escena = TV_ESCENA_[r.marca];
   var salon = escena ? '<div class="tv3-salon tv3-foto" aria-hidden="true" style="background-image:url(\''+escena+'\')"></div>' : '<div class="tv3-salon" aria-hidden="true"><div class="tv3-luces"><i></i><i></i><i></i><i></i><i></i></div><div class="tv3-vidrios"></div>'+
           '<div class="tv3-cartel"><img src="'+b.logo+'" alt="" class="tv3-cartel-logo m-'+r.marca+'"><span>'+cfgEsc_(b.label)+'</span></div><div class="tv3-piso"></div></div>';
+  if(TV_MAESTRO_[r.marca]){ wrap.classList.add('tvm-on'); wrap.innerHTML = tvMaestroHtml_(r,b,d,fechaTxt,hoyTxt,frases); return; }
+  wrap.classList.remove('tvm-on');
   var html =
     '<div class="tv3-escena">'+salon+
     '<div class="tv-single-top tv3-top">'+
@@ -6393,6 +6515,7 @@ function tvRenderSingleCard(){
       '<div class="tv3-dots">'+frases.map(function(_,i){ return '<i class="'+(i===tvFraseIdx?'on':'')+'"></i>'; }).join('')+'</div>'+
     '</div>';
   wrap.innerHTML = html;
+  if(window.navidadActiva_ && window.navidadActiva_()) tvDecorarNavidad_();
 }
 function renderModoTV(){
   var hoyList = document.getElementById('tvHoyList');
@@ -7392,8 +7515,10 @@ function shiftMonth(n){ calMonthDate.setMonth(calMonthDate.getMonth()+n); cerrar
 function renderCalendar(){
   var y=calMonthDate.getFullYear(), m=calMonthDate.getMonth();
   var fest = !!(window.navidadActiva_ && window.navidadActiva_());
-  document.getElementById('calTitle').textContent = (fest && m===11 ? '🎄 ' : '')+MESES[m]+' '+y;
-  var FEST_DIA = {'11-24':['🎄','Nochebuena'],'11-25':['🎅','Navidad'],'11-31':['🥂','Fin de año'],'0-1':['🎆','Año Nuevo'],'0-6':['👑','Reyes']};
+  document.getElementById('calTitle').textContent = MESES[m]+' '+y;
+  var SVG_ARBOL = '<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#2F8A4D" d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><rect x="10.7" y="20" width="2.6" height="3" fill="#8B5A2B"/><circle cx="12" cy="9" r="1.3" fill="#E5384A"/><circle cx="10" cy="15" r="1.2" fill="#FFD24A"/><circle cx="14.5" cy="17" r="1.2" fill="#E5384A"/></svg>';
+  var SVG_ESTRELLA = '<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#E8B23D" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg>';
+  var FEST_DIA = {'11-24':[SVG_ARBOL,'Nochebuena'],'11-25':[SVG_ARBOL,'Navidad'],'11-31':[SVG_ESTRELLA,'Fin de año'],'0-1':[SVG_ESTRELLA,'Año Nuevo'],'0-6':[SVG_ESTRELLA,'Reyes']};
   var first=new Date(y,m,1);
   var offset=(first.getDay()+6)%7;
   var lastDate=new Date(y,m+1,0).getDate();
@@ -22487,7 +22612,7 @@ init();
   }
   function chipTv(){
     var b=document.querySelector('#viewTv .tv-clock-bar .tv-brand'); if(!b || b.querySelector('.xmas-chip')) return;
-    var c=document.createElement('span'); c.className='xmas-chip'; c.textContent='🎄 ¡Felices Fiestas!'; b.appendChild(c);
+    var c=document.createElement('span'); c.className='xmas-chip'; c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFE08A" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg>Felices Fiestas'; b.appendChild(c);
   }
   function init(){ if(!activo()) return; poner('.login-card > img','xg-login'); poner('.sidebar-brand > img.sidebar-logo-full','xg-side'); nieve(); chipTv(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
