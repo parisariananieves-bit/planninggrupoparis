@@ -5,7 +5,7 @@
 //    (o una pantalla de "Sin conexión" que se recarga sola),
 //  - íconos, logos, fuentes y librerías se sirven al instante desde la caché.
 // Nunca se cachean los datos (Apps Script, /api), que siempre van directo a la red.
-var VERSION = 'pe-v3';
+var VERSION = 'pe-v4';
 var CACHE_APP = VERSION + '-app';
 var CACHE_EST = VERSION + '-estaticos';
 var PRECARGA = ['/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-180.png', '/icons/icon-32.png', '/assets/logos/logo-grupoparis-icon.png'];

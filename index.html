@@ -1591,6 +1591,22 @@
     .ac-acc{flex-direction:row;flex-wrap:wrap;} .ac-acc .aud-btn.grande{width:auto;flex:1 1 200px;}
     .ac-est{margin-left:0;}
   }
+
+  /* Gorrito navideño sobre el logo (se activa solo del 1 de diciembre al 6 de enero) */
+  .xmas-wrap{position:relative;display:inline-block;line-height:0;vertical-align:top;flex-shrink:0;}
+  .xmas-wrap > img{margin:0 !important;}
+  .xmas-gorro{position:absolute;pointer-events:none;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));transform-origin:30% 100%;animation:xmasBalanceo 4.5s ease-in-out infinite;}
+  .xmas-gorro.xg-side{width:32px;left:-4px;top:-18px;transform:rotate(-14deg);}
+  .xmas-gorro.xg-login{width:46px;left:3px;top:-23px;transform:rotate(-12deg);}
+  .sidebar-brand .xmas-wrap{margin-top:12px;}
+  .xmas-nieve{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+  .xmas-nieve i{position:absolute;top:-12px;display:block;border-radius:50%;background:#fff;opacity:.8;animation:xmasCae linear infinite;}
+  .login-hero .login-card{position:relative;z-index:1;}
+  @keyframes xmasCae{0%{transform:translate3d(0,-10px,0)}50%{transform:translate3d(var(--dx),55vh,0)}100%{transform:translate3d(0,108vh,0)}}
+  @media (prefers-reduced-motion:reduce){.xmas-nieve{display:none}}
+  .xmas-chip{font-size:13px;font-weight:700;font-family:'Inter',sans-serif;background:#C8202F;color:#fff;border-radius:20px;padding:4px 12px;white-space:nowrap;box-shadow:0 2px 8px rgba(200,32,47,.45);}
+  @keyframes xmasBalanceo{0%,100%{rotate:0deg}50%{rotate:3deg}}
+  @media (prefers-reduced-motion:reduce){.xmas-gorro{animation:none}}
 </style>
 <style>
   .app-shell{display:flex;min-height:100vh;}
@@ -6277,11 +6293,15 @@ function tvChecklistItems_(r){
 var tvFraseIdx = 0, _tvFraseTimer = null;
 function tvFrases_(marcaLabel, esMoto){
   var m = marcaLabel || 'vehículo';
-  return [
+  var fest = (window.navidadActiva_ && window.navidadActiva_()) ? [
+    '🎄 ¡Felices Fiestas!\nGracias por elegir '+m+'.',
+    'Que estas fiestas te encuentren\nestrenando tu '+m+'.'
+  ] : [];
+  return fest.concat([
     'Hoy comienza una nueva historia\ncon tu '+m+'.',
     'Gracias por elegir '+m+'\nen Grupo París.',
     esMoto ? 'Tu '+m+' te espera\npara nuevas aventuras.' : 'Tu '+m+' te está esperando\npara nuevos viajes.'
-  ];
+  ]);
 }
 // Mascota de cada marca para la pantalla de la TV (las marcas sin mascota muestran su logo grande)
 var TV_MASCOTA_ = {};
@@ -22429,6 +22449,44 @@ function seguimientoAccion_(que){
   setTimeout(revisarVersionNueva_, 4000); // guarda la "firma" de la versión que se abrió
 })();
 init();
+</script>
+
+<script>
+// Gorrito navideño en el logo: del 1/12 al 6/1. Fuera de esas fechas no hace nada.
+(function(){
+  function activo(){ var d=new Date(), m=d.getMonth(), dia=d.getDate(); return m===11 || (m===0 && dia<=6); }
+  window.navidadActiva_ = activo;
+  var SVG='<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<path d="M7 41C8 19 22 5 41 7c10 1 17 7 19 17-5-4-10-5-15-3 3 7 7 13 12 20z" fill="#D8283A"/>'+
+    '<path d="M7 41C8 27 14 16 23 11c-4 9-5 19-3 30z" fill="#A81C2C" opacity=".55"/>'+
+    '<circle cx="59" cy="22" r="6.5" fill="#fff"/>'+
+    '<rect x="2" y="37" width="58" height="13" rx="6.5" fill="#fff"/>'+
+    '<rect x="2" y="44" width="58" height="6" rx="3" fill="#E6E9EF"/></svg>';
+  function poner(sel, cls){
+    var img=document.querySelector(sel); if(!img || img.parentNode.classList.contains('xmas-wrap')) return;
+    var w=document.createElement('span'); w.className='xmas-wrap';
+    var cs=getComputedStyle(img); w.style.marginBottom=cs.marginBottom;
+    img.parentNode.insertBefore(w,img); w.appendChild(img);
+    var g=document.createElement('span'); g.className='xmas-gorro '+cls; g.innerHTML=SVG; w.appendChild(g);
+  }
+  function nieve(){
+    var hero=document.querySelector('.login-hero'); if(!hero || hero.querySelector('.xmas-nieve')) return;
+    var n=document.createElement('div'); n.className='xmas-nieve'; n.setAttribute('aria-hidden','true');
+    for(var k=0;k<42;k++){
+      var f=document.createElement('i'), t=2+Math.random()*3.5;
+      f.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;width:'+t.toFixed(1)+'px;height:'+t.toFixed(1)+'px;opacity:'+(.35+Math.random()*.55).toFixed(2)+
+        ';animation-duration:'+(9+Math.random()*11).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s;--dx:'+(Math.round(Math.random()*60-30))+'px';
+      n.appendChild(f);
+    }
+    hero.insertBefore(n,hero.firstChild);
+  }
+  function chipTv(){
+    var b=document.querySelector('#viewTv .tv-clock-bar .tv-brand'); if(!b || b.querySelector('.xmas-chip')) return;
+    var c=document.createElement('span'); c.className='xmas-chip'; c.textContent='🎄 ¡Felices Fiestas!'; b.appendChild(c);
+  }
+  function init(){ if(!activo()) return; poner('.login-card > img','xg-login'); poner('.sidebar-brand > img.sidebar-logo-full','xg-side'); nieve(); chipTv(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
 </script>
 </body>
 </html>
