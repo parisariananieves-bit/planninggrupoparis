@@ -425,6 +425,16 @@
   .modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%);}
   .modal.wide{width:min(1320px,90vw);max-height:92vh;}
   /* ---- Auditoría de entrega (detalle del cliente) ---- */
+  .aud-chip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0 6px;padding:6px 10px;border-radius:9px;font-size:11.5px;border:1px solid var(--hairline);background:var(--panel-2);color:var(--text-dim);}
+  .aud-chip .material-symbols-outlined{font-size:16px;}
+  .aud-chip.si{background:color-mix(in srgb,#2F9E5B 12%,var(--panel));border-color:color-mix(in srgb,#2F9E5B 40%,transparent);color:var(--text);}
+  .aud-chip.si .material-symbols-outlined{color:#2F9E5B;}
+  .aud-chip.no{background:color-mix(in srgb,#D64550 11%,var(--panel));border-color:color-mix(in srgb,#D64550 40%,transparent);color:var(--text);}
+  .aud-chip.no .material-symbols-outlined{color:#D64550;}
+  .aud-chip-ok{margin-left:auto;font-weight:700;color:#2F9E5B;}
+  .aud-chip-dif{margin-left:auto;font-weight:700;color:#C2410C;}
+  .aud-chip-btn{margin-left:auto;border:0;border-radius:7px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer;background:#2F9E5B;color:#fff;}
+  .aud-chip:has(+ .dual-toggle-wrap[style*="display:none"]),.aud-chip:has(+ .dual-toggle-wrap[style*="display: none"]){display:none;}
   .aud-pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800;}
   .aud-pill.ok{background:var(--ok-soft);color:var(--ok);}
   .aud-pill.obs{background:var(--accent-soft);color:var(--accent);}
@@ -758,7 +768,8 @@
   .cal-day.today .num{color:var(--accent);font-weight:800;}
   .cal-day.blocked{background:var(--danger-soft);border-color:transparent;}
   .cal-day .num{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;}
-  .cal-xmas{display:inline-flex;vertical-align:-2px;margin-left:3px;}
+  .cal-xmas{display:inline-block;vertical-align:1px;margin-left:6px;font-family:var(--f-titulo);font-size:9.5px;font-weight:700;letter-spacing:.02em;color:#8A6410;background:rgba(217,166,46,.16);border:1px solid rgba(217,166,46,.45);border-radius:20px;padding:1px 8px;}
+  @media(max-width:640px){ .cal-xmas{font-size:0;width:6px;height:6px;padding:0;border:0;background:#D9A62E;vertical-align:middle;} }
   /* ===== Calendario: encabezado y grilla (estilo cuidado; versión festiva en diciembre) ===== */
   .cal-vh{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
   .cal-vh h2{font-size:26px;font-weight:800;letter-spacing:-.01em;}
@@ -7560,7 +7571,7 @@ function renderCalendar(){
   })();
   var SVG_ARBOL = '<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#2F8A4D" d="M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z"/><rect x="10.7" y="20" width="2.6" height="3" fill="#8B5A2B"/><circle cx="12" cy="9" r="1.3" fill="#E5384A"/><circle cx="10" cy="15" r="1.2" fill="#FFD24A"/><circle cx="14.5" cy="17" r="1.2" fill="#E5384A"/></svg>';
   var SVG_ESTRELLA = '<svg viewBox="0 0 24 24" width="14" height="14"><path fill="#E8B23D" d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg>';
-  var FEST_DIA = {'11-24':[SVG_ARBOL,'Nochebuena'],'11-25':[SVG_ARBOL,'Navidad'],'11-31':[SVG_ESTRELLA,'Fin de año'],'0-1':[SVG_ESTRELLA,'Año Nuevo'],'0-6':[SVG_ESTRELLA,'Reyes']};
+  var FEST_DIA = {'11-24':['','Nochebuena'],'11-25':['','Navidad'],'11-31':['','Fin de año'],'0-1':['','Año Nuevo'],'0-6':['','Reyes']};
   var first=new Date(y,m,1);
   var offset=(first.getDay()+6)%7;
   var lastDate=new Date(y,m+1,0).getDate();
@@ -7589,7 +7600,7 @@ function renderCalendar(){
       clientesHtml += '<div class="cal-day-cliente mas">+'+(entregasDia.length-MAX_CHIPS_POR_DIA_)+' más</div>';
     }
     var fd = fest ? FEST_DIA[m+'-'+d] : null;
-    html+='<div class="'+cls+'" onclick="verHorariosDia('+y+','+m+','+d+')"><div class="num">'+d+(fd?' <span class="cal-xmas" title="'+fd[1]+'">'+fd[0]+'</span>':'')+'</div>'+clientesHtml+'</div>';
+    html+='<div class="'+cls+'" onclick="verHorariosDia('+y+','+m+','+d+')"><div class="num">'+d+(fd?' <span class="cal-xmas" title="'+fd[1]+'">'+fd[1]+'</span>':'')+'</div>'+clientesHtml+'</div>';
   }
   document.getElementById('calGrid').innerHTML=html;
 }
@@ -11862,6 +11873,7 @@ function cargarAuditoriaDetalle_(r){
   var vin = audVin_(r);
   if(!vin){ sec.style.display = 'none'; return; }
   sec.style.display = '';
+  AUD_ITEMS_ = null; document.querySelectorAll('.aud-chip').forEach(function(x){ x.remove(); });
   var c = AUD_CACHE[vin];
   if(c && Date.now() - c.t < 60000){ audRenderResumen_(r, c.res); return; }
   body.innerHTML = 'Consultando auditoría…';
@@ -11872,6 +11884,79 @@ function cargarAuditoriaDetalle_(r){
     if(detailId === r.id && detailMarca === r.marca) audRenderResumen_(r, {ok:false, error:String(err)});
   });
 }
+
+// ---- Auditoría ↔ ítems del detalle (accesorios, kit, alfombras, campaña, manual, llave) ----
+// Solo LEE lo que la app de auditoría ya guardó y lo muestra al lado de cada ítem; no cambia nada solo.
+var AUD_ITEMS_ = null;
+function audNorm_(s){ return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); }
+function audEstadoTxt_(v){ v = audNorm_(v); if(/^(si|s|instalado|colocado|ok|entregado)$/.test(v)) return 'colocado'; if(v==='no' || /^no (instalado|colocado|entregado)/.test(v)) return 'no_colocado'; return null; }
+function audTokens_(s){ return audNorm_(s).split(' ').filter(function(t){ return t.length>3; }); }
+function audDatosItems_(r, res){
+  var accs = res.accesorios || [], out = {items:{}, acc:[]};
+  var buscar = function(kw){
+    for(var i=0;i<accs.length;i++){ if(audNorm_((accs[i].item||'')+' '+(accs[i].clave||'')).indexOf(kw)!==-1) return {estado: audEstadoTxt_(accs[i].inst), obs: accs[i].obs||''}; }
+    return null;
+  };
+  out.items.alfombras = buscar('alfombra');
+  out.items.kitSeguridad = buscar('kit');
+  out.items.manual = buscar('manual');
+  out.items.llaveDuplicada = buscar('llave');
+  var camp = buscar('campa');
+  if(!camp){
+    (res.preguntas||[]).forEach(function(q){
+      if(camp || audNorm_(q.texto).indexOf('campa')===-1) return;
+      var x = (res.respuestas||{})[q.id]; if(x && x.r) camp = {estado: audEstadoTxt_(x.r), obs: x.obs||''};
+    });
+  }
+  out.items.campana = camp;
+  (r.accesoriosItems||[]).forEach(function(it){
+    var tn = audTokens_(it.nombre), hit = null;
+    accs.forEach(function(a){
+      if(hit) return;
+      var na = audNorm_(a.item||a.clave), nn = audNorm_(it.nombre);
+      var ta = audTokens_(a.item||a.clave), comunes = ta.filter(function(t){ return tn.indexOf(t)!==-1; }).length;
+      if(na && nn && (na===nn || na.indexOf(nn)!==-1 || nn.indexOf(na)!==-1 || (tn.length && ta.length && comunes/Math.min(tn.length,ta.length) >= 0.5))) hit = {estado: audEstadoTxt_(a.inst), obs: a.obs||''};
+    });
+    out.acc.push(hit);
+  });
+  return out;
+}
+function audChipHTML_(dato, estadoPlanning, aplicarKey){
+  if(!dato || !dato.estado) return '<div class="aud-chip none"><span class="material-symbols-outlined">fact_check</span><span>Auditoría: sin dato para este ítem</span></div>';
+  var et = dato.estado==='colocado' ? 'Colocado' : 'No colocado';
+  var cls = dato.estado==='colocado' ? 'si' : 'no';
+  var igual = estadoPlanning===dato.estado, extra = '';
+  if(igual) extra = '<span class="aud-chip-ok">✓ coincide con Planning</span>';
+  else if(dato.estado==='colocado') extra = '<button type="button" class="aud-chip-btn" onclick="audAplicar_(\''+aplicarKey+'\')">Usar este resultado</button>';
+  else extra = '<span class="aud-chip-dif">Planning dice: '+(estadoPlanning==='colocado'?'colocado':(estadoPlanning==='no_colocado'?'no colocado':'pendiente'))+'</span>';
+  return '<div class="aud-chip '+cls+'"><span class="material-symbols-outlined">fact_check</span><span>Auditoría: <b>'+et+'</b>'+(dato.obs?' · '+audEsc_(dato.obs):'')+'</span>'+extra+'</div>';
+}
+function audChipAcc_(idx, it){
+  if(!AUD_ITEMS_) return '';
+  return audChipHTML_(AUD_ITEMS_.acc[idx], it.estado, 'acc_'+idx);
+}
+function audPintarBadges_(r, res){
+  if(!r || !res || !res.encontrado){ AUD_ITEMS_ = null; return; }
+  AUD_ITEMS_ = audDatosItems_(r, res);
+  Object.keys(ITEMS_COLOCADO_CONFIG_).forEach(function(key){
+    var idBase = key.charAt(0).toUpperCase()+key.slice(1);
+    var wrap = document.getElementById('d'+idBase+'ToggleWrap'); if(!wrap) return;
+    var chip = document.getElementById('audChip_'+key);
+    if(!chip){ chip = document.createElement('div'); chip.id = 'audChip_'+key; wrap.parentNode.insertBefore(chip, wrap); }
+    var cfg = ITEMS_COLOCADO_CONFIG_[key];
+    chip.outerHTML = audChipHTML_(AUD_ITEMS_.items[key], estadoItemActual_(cfg, r), key).replace('<div class="aud-chip', '<div id="audChip_'+key+'" class="aud-chip');
+  });
+  if(typeof renderAccesoriosItemsUI_==='function' && (r.accesoriosItems||[]).length) renderAccesoriosItemsUI_(r);
+}
+function audRefrescarBadges_(){
+  var r = audEntregaActual_(); if(!r) return;
+  var c = AUD_CACHE[audVin_(r)]; if(c) audPintarBadges_(r, c.res);
+}
+function audAplicar_(key){
+  if(key.indexOf('acc_')===0) marcarEstadoAccesorioItem_(parseInt(key.slice(4),10), 'colocado');
+  else marcarEstadoItem_(key, 'colocado');
+  setTimeout(audRefrescarBadges_, 400);
+}
 function audReintentar_(){ var r = audEntregaActual_(); if(r){ delete AUD_CACHE[audVin_(r)]; cargarAuditoriaDetalle_(r); } }
 function audRenderResumen_(r, res){
   var body = document.getElementById('dAuditoriaBody'); if(!body) return;
@@ -11881,6 +11966,7 @@ function audRenderResumen_(r, res){
     return;
   }
   if(res.configurado === false){ body.innerHTML = 'La auditoría todavía no está conectada al Planning (falta el ID de la planilla de auditorías en el script).'; return; }
+  audPintarBadges_(r, res);
   if(!res.encontrado){
     var bt = audBotonAuditar_(r, 'Auditar esta entrega');
     body.innerHTML = 'Todavía no se auditó esta entrega.'+(bt ? '<div style="margin-top:8px;">'+bt+'</div>' : '');
@@ -13347,6 +13433,7 @@ function renderAccesoriosItemsUI_(r){
           '<button class="dual-toggle-btn no acc-item-editable'+(it.estado==='no_colocado'?' active':'')+'" onclick="marcarEstadoAccesorioItem_('+idx+',\'no_colocado\')"><span class="material-symbols-outlined">cancel</span>No colocado</button>'+
           '<button class="dual-toggle-btn si acc-item-editable'+(it.estado==='colocado'?' active':'')+'" onclick="marcarEstadoAccesorioItem_('+idx+',\'colocado\')"><span class="material-symbols-outlined">check_circle</span>Colocado</button>'+
         '</div>'+
+        audChipAcc_(idx, it)+
         (it.estado!=='colocado' ? '<textarea class="acc-item-editable" placeholder="Observación (ej: sin stock, cliente no lo quiso)..." oninput="guardarMotivoAccesorioItemConDebounce_('+idx+',this.value)" onblur="guardarMotivoAccesorioItem_('+idx+',this.value)" style="width:100%;min-height:38px;margin-top:6px;background:var(--panel);border:1px solid var(--hairline);border-radius:7px;color:var(--text);padding:6px 8px;font-size:11.5px;font-family:inherit;resize:vertical;">'+(it.motivo||'')+'</textarea>' : '')+
       '</div>';
     }).join('');
