@@ -60,6 +60,7 @@ function doPost(e){
     else if(action==='addEntrega') result = {id: addEntrega(p.marca, p.obj)};
     else if(action==='updateEntregaFields') result = {ok: updateEntregaFields(p.marca, p.id, p.fields)};
     else if(action==='deleteEntrega') result = {ok: deleteEntrega(p.marca, p.id)};
+    else if(action==='moverEntregaMarca') result = moverEntregaMarca(p.marca, p.id, p.destino, p.usuario);
     else if(action==='agregarComentario') result = {ok: agregarComentario(p.marca, p.id, p.autor, p.texto)};
     else if(action==='agregarHistorial') result = {ok: agregarHistorial(p.marca, p.id, p.texto)};
     else if(action==='enviarConfirmacion') result = enviarConfirmacion(p.marca, p.id, p.usuario);
@@ -913,6 +914,30 @@ function agregarHistorial(marca, id, texto){
   // guardado por enviarConfirmacion()/enviarRecordatorio(). Esa invalidación ahora se hace
   // explícitamente solo al reprogramar (ver reprogramar() en el frontend).
   return true;
+}
+
+// Mueve una entrega de la hoja de una marca a la de otra (ej: cargada como Chevrolet pero es un Usado).
+// Conserva el mismo id y todos los datos; agrega una línea al historial.
+function moverEntregaMarca(marca, id, destino, usuario){
+  if(!HOJAS[marca] || !HOJAS[destino]) return {ok:false, error:'Marca inválida'};
+  if(marca===destino) return {ok:true, sinCambios:true};
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    var rowIdx = findRowIndexById_(marca, id);
+    if(rowIdx===-1) return {ok:false, error:'No se encontró la entrega'};
+    var sOri = getSheetPorMarca_(marca), sDes = getSheetPorMarca_(destino);
+    asegurarColumnasCampos_(sOri, marca); asegurarColumnasCampos_(sDes, destino);
+    var vals = sOri.getRange(rowIdx, 1, 1, CAMPOS.length).getValues()[0];
+    var obj = rowToObj_(vals, marca);
+    obj.historial = (obj.historial||[]).concat([{fecha:Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'dd/MM HH:mm'),
+      texto:'Marca cambiada de '+marca+' a '+destino+(usuario?' por '+usuario:'')}]);
+    var fila = sDes.getLastRow() + 1;
+    sDes.getRange(fila, 1, 1, CAMPOS.length).setValues([objToRow_(obj)]);
+    // Verifica que quedó escrita antes de borrar el original.
+    if(String(sDes.getRange(fila,1).getValue())!==String(id)) return {ok:false, error:'No se pudo copiar la entrega'};
+    sOri.deleteRow(rowIdx);
+    return {ok:true};
+  } finally { lock.releaseLock(); }
 }
 function deleteEntrega(marca, id){
   var rowIdx=findRowIndexById_(marca,id);

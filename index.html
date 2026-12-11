@@ -4567,6 +4567,7 @@
         <div class="field"><div class="l">Teléfono</div><input id="dTelefono" onchange="guardarCampo('telefono', this.value)"></div>
         <div class="field"><div class="l">E-mail</div><input id="dEmail" onchange="guardarCampo('email', this.value)"></div>
         <div class="field"><div class="l">Fecha de nacimiento<span id="dCumpleEstado" style="text-transform:none;letter-spacing:0;font-weight:500;"></span></div><input id="dFechaNac" type="date" onchange="guardarCampo('fechaNacimiento', this.value)"></div>
+        <div class="field"><div class="l">Marca</div><select id="dMarcaEntrega" onchange="cambiarMarcaDetalle_(this.value)"></select></div>
         <div class="field"><div class="l">Tipo de venta</div><select id="dTipoVenta" onchange="guardarCampo('tipoVenta', this.value); (function(){ var r=ENTREGAS.find(function(x){return x.marca===detailMarca && x.id===detailId;}); if(r) renderUsadoUI_(r); })();"><option value="OKM">0KM</option><option value="USADO">Usado</option></select></div>
         <div class="field"><div class="l">Canal (encuestas y ranking)</div><select id="dCanalVenta" onchange="setCanalVentaDetalle_(this.value)"><option value="">Automático</option><option value="pda">Plan de Ahorro (PDA)</option><option value="directa">Directa / Tradicional</option></select><small id="dCanalVentaInfo" style="display:block;font-size:10.5px;color:var(--text-faint);margin-top:3px;"></small></div>
         <div class="field"><div class="l">Es usado (parte de pago)</div><select id="dUsado" onchange="guardarCampo('usado', this.value)"><option value="No">No</option><option value="Sí">Sí</option></select></div>
@@ -12986,6 +12987,8 @@ function openDetailCore_(marca, id){
   document.getElementById('dEmail').value=r.email||'';
   var _fn=document.getElementById('dFechaNac'); if(_fn) _fn.value=fechaNacIso_(r); try{ renderEstadoCumple_(r); }catch(e){}
   document.getElementById('dTipoVenta').value=r.tipoVenta;
+  (function(){ var sm=document.getElementById('dMarcaEntrega'); if(!sm) return;
+    sm.innerHTML=BRANDS.map(function(b){ return '<option value="'+b.id+'">'+b.label+'</option>'; }).join(''); sm.value=r.marca; })();
   document.getElementById('dUsado').value=r.usado;
   document.getElementById('dModelo').value=r.modelo||'';
   document.getElementById('dColor').value=r.color||'';
@@ -13330,6 +13333,27 @@ function guardarGarantiaFechaUI_(valor){
   renderAlertaGarantia_(r);
   renderAlertaNpsFabrica_(r);
   renderHistorialUI(r);
+}
+function cambiarMarcaDetalle_(nueva){
+  if(!detailId) return;
+  var r=ENTREGAS.find(function(x){return x.marca===detailMarca && x.id===detailId;});
+  if(!r || !nueva || nueva===r.marca) return;
+  var sm=document.getElementById('dMarcaEntrega');
+  var lbl=function(m){ return MARCA_LABEL[m]||m; };
+  if(!confirm('¿Mover esta entrega de '+lbl(r.marca)+' a '+lbl(nueva)+'?')){ if(sm) sm.value=r.marca; return; }
+  var vieja=r.marca, id=r.id;
+  showToast('Moviendo a '+lbl(nueva)+'…');
+  gasPost('moverEntregaMarca',{marca:vieja, id:id, destino:nueva, usuario:(typeof usuarioActual==='function'?usuarioActual():'')}).then(function(j){
+    if(!j || !j.ok){ if(sm) sm.value=vieja; showToast('No se pudo mover: '+((j&&j.error)||'error')); return; }
+    r.marca=nueva;
+    if(nueva==='usados' && String(r.tipoVenta||'').toUpperCase()!=='USADO'){ r.tipoVenta='USADO'; gasPost('updateEntregaFields',{marca:nueva,id:id,fields:{tipoVenta:'USADO'}}); }
+    r.historial=(r.historial||[]).concat([{fecha:fechaHoraAhora_(), texto:'Marca cambiada de '+lbl(vieja)+' a '+lbl(nueva)}]);
+    detailMarca=nueva;
+    if(currentBrands && currentBrands.indexOf(nueva)===-1){ try{ currentBrands.push(nueva); }catch(e){} }
+    renderAll();
+    try{ openDetail(nueva, id); }catch(e){}
+    showToast('Entrega movida a '+lbl(nueva));
+  }).catch(function(){ if(sm) sm.value=vieja; showToast('Error de conexión, no se movió'); });
 }
 function cambiarSucursalDetalle(nuevaSucursal){
   if(!detailId) return;
