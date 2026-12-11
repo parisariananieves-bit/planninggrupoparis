@@ -12047,18 +12047,18 @@ function audFotosHTML_(vin, ids){
 }
 
 // ---- informe completo ----
-// Fecha en que se realizó la auditoría: fin/inicio de entrega, pre-entrega, o la última respuesta registrada.
+// Fecha en que se realizó la auditoría (cuando se empezó y se sacaron las fotos): NO la fecha de entrega.
+// Orden: pre-entrega auditada > primera respuesta/foto registrada > columnas de creación > inicio de entrega.
 function audFechaAuditoria_(a, res){
   a = a || {};
-  var cand = [a.f2_fin, a.f2_inicio, a.f1_fecha];
-  Object.keys(a).forEach(function(k){ if(/fecha|cread|timestamp|cierre|final/i.test(k) && !/^f[12]_/.test(k)) cand.push(a[k]); });
+  var ok = function(v){ if(!v) return false; return !isNaN(new Date(v)); };
+  if(ok(a.f1_fecha)) return audFechaHora_(a.f1_fecha, true);
   var ts = []; var rs = (res && res.respuestas) || {};
-  Object.keys(rs).forEach(function(k){ if(rs[k] && rs[k].ts) ts.push(rs[k].ts); });
-  ts.sort(); if(ts.length) cand.push(ts[ts.length-1]);
-  for(var i=0;i<cand.length;i++){
-    var v = cand[i]; if(!v) continue; var d = new Date(v);
-    if(!isNaN(d)) return audFechaHora_(v, true);
-  }
+  Object.keys(rs).forEach(function(k){ if(rs[k] && ok(rs[k].ts)) ts.push(+new Date(rs[k].ts)); });
+  if(ts.length) return audFechaHora_(new Date(Math.min.apply(null, ts)).toISOString(), true);
+  var ks = Object.keys(a).filter(function(k){ return /cread|timestamp|alta|inicio_aud|fecha_aud/i.test(k) && !/entrega/i.test(k) && ok(a[k]); });
+  if(ks.length) return audFechaHora_(a[ks[0]], true);
+  if(ok(a.f2_inicio)) return audFechaHora_(a.f2_inicio, true);
   return '';
 }
 function audInformeHTML_(r, res){
