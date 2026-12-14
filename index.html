@@ -728,6 +728,15 @@
   .acct-otra[open]{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;}
   .acct-otra input{background:var(--panel-2);border:1px solid var(--hairline);border-radius:7px;color:var(--text);padding:5px 8px;font-size:12px;font-family:inherit;}
   .acct-vacio{padding:30px;text-align:center;color:var(--text-faint);font-size:12.5px;background:var(--panel);border:1px solid var(--hairline);border-radius:10px;}
+  .acct-head{margin-top:8px;border:1px solid;border-left-width:4px;border-radius:10px;padding:8px 11px;cursor:pointer;}
+  .acct-head-fila{display:flex;gap:9px;align-items:flex-start;}
+  .acct-head-fila+.acct-head-fila{margin-top:7px;padding-top:7px;border-top:1px dashed currentColor;}
+  .acct-head-fila>.material-symbols-outlined{font-size:20px;line-height:1;margin-top:1px;}
+  .acct-head .t{font-size:12.5px;font-weight:800;line-height:1.3;}
+  .acct-head .s{font-size:11.5px;font-weight:600;opacity:.85;margin-top:2px;line-height:1.35;color:var(--text-dim);}
+  .acct-chip .acct-ent{display:flex;align-items:center;gap:3px;margin-top:4px;padding-top:4px;border-top:1px solid var(--hairline);font-size:10.5px;font-weight:700;color:var(--text-dim);}
+  .acct-chip .acct-ent .material-symbols-outlined{font-size:13px;}
+  .acct-chip .acct-ent.mal{color:var(--danger);}
   .acct-mini{border:1px solid var(--hairline);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:var(--panel-2);}
   @media (max-width:900px){ .acct-grid{grid-template-columns:1fr;} .acct-dia{min-height:0;} .acct-leyenda{margin-left:0;} }
   .seg-btn{border:none;background:var(--panel-2);color:var(--text-faint);font-size:10.5px;font-weight:600;padding:6px 10px;cursor:pointer;border-right:1px solid var(--hairline);white-space:nowrap;}
@@ -4591,6 +4600,7 @@
     <div id="dPendientesBadge" class="d-pend-badge" style="display:none;"></div>
     <div class="sub" id="dHeadSub">—</div>
     <div class="vehicle-color" id="dHeadColor" style="display:none;"><span class="dot" id="dHeadColorDot"></span><span id="dHeadColorText">Color: —</span></div>
+    <div id="dAccTurnoAlerta" style="display:none;" onclick="abrirYScrollearA_('dAccTurno')" title="Ver el turno en la sección Accesorios"></div>
     <div id="dObservacionesAlerta" style="display:none;margin-top:8px;background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;align-items:center;gap:6px;cursor:pointer;" onclick="abrirSeccionObservaciones_()"><span class="material-symbols-outlined" style="font-size:15px;">sticky_note_2</span>Esta entrega tiene observaciones cargadas</div>
     <div id="dConfirmacionAlerta" style="display:none;margin-top:8px;background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;align-items:center;gap:6px;cursor:pointer;" onclick="abrirSeccionConfirmacion_()"><span class="material-symbols-outlined" style="font-size:15px;">mail</span>Falta enviar la confirmación de esta entrega</div>
     <div id="dAccesorioAlerta" style="display:none;margin-top:8px;background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;align-items:center;gap:6px;cursor:pointer;" onclick="abrirSeccionAccesorio_()"><span class="material-symbols-outlined" style="font-size:15px;">build</span></div>
@@ -9743,15 +9753,44 @@ function accTCalendarioHTML_(lista){
   if(esperando) h += '<div class="acct-pie">'+esperando+' pedido'+(esperando>1?'s':'')+' esperando repuesto. <a href="javascript:void(0)" onclick="accTIrPedidos_(\'ESPERA_REPUESTO\')">Ver pedidos</a></div>';
   return h;
 }
+// Fecha/hora de la entrega del Planning como Date (o null)
+function accTEntregaDate_(e){
+  if(!e || !e.fecha) return null;
+  var m = String(e.fecha).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(!m) return null;
+  var h = String(e.hora||'').match(/(\d{1,2}):(\d{2})/);
+  return new Date(+m[3], +m[2]-1, +m[1], h ? +h[1] : 0, h ? +h[2] : 0);
+}
+function accTEntregaTxt_(e){
+  if(!e) return 'Sin entrega en el Planning';
+  if(e.entregada) return 'Unidad ya entregada';
+  var d = accTEntregaDate_(e);
+  if(!d) return 'Entrega sin fecha';
+  return 'Entrega '+ACCT_DIAS_[d.getDay()].toLowerCase()+' '+accTP2_(d.getDate())+'/'+accTP2_(d.getMonth()+1)+(e.hora ? ' '+accTP2_(d.getHours())+':'+accTP2_(d.getMinutes()) : '');
+}
+// El turno cae después de la entrega (y la unidad todavía no se entregó)
+function accTTurnoTarde_(t, turno){
+  var e = t.ENTREGA; if(!e || e.entregada || !turno) return false;
+  var d = accTEntregaDate_(e); if(!d) return false;
+  if(!e.hora) d.setHours(23, 59);
+  return turno > d;
+}
+function accTAbrirDesdeCalendario_(tid){
+  var t = accTBuscar_(tid);
+  if(t && t.ENTREGA && typeof openDetail==='function') openDetail(t.ENTREGA.marca, String(t.ENTREGA.id));
+  else accTVerPedido_(tid);
+}
+
 function accTChipHTML_(x){
   var t = x.t, b = accTBrand_(t);
   var colocado = t.ESTADO==='COLOCADO';
   var modelo = (t.ENTREGA && t.ENTREGA.modelo) || t.UNIDAD || '';
-  return '<div class="acct-chip'+(x.tent?' tent':'')+(colocado?' col':'')+'" style="border-left-color:'+(b?'var('+b.color+')':'var(--hairline)')+';" onclick="accTVerPedido_(\''+t.THREAD_ID+'\')" title="'+accTEsc_(t.ACCESORIO)+'">'+
+  var tarde = !colocado && accTTurnoTarde_(t, x.d);
+  return '<div class="acct-chip'+(x.tent?' tent':'')+(colocado?' col':'')+'" style="border-left-color:'+(b?'var('+b.color+')':'var(--hairline)')+';" onclick="accTAbrirDesdeCalendario_(\''+t.THREAD_ID+'\')" title="'+(t.ENTREGA?'Abrir la ficha de la entrega':'Ver el pedido')+'">'+
     '<b>'+accTHora_(x.d)+'</b> '+accTEsc_(t.CLIENTE)+
     '<small>'+accTEsc_(modelo)+'</small><small>'+accTEsc_(t.ACCESORIO)+'</small>'+
     (x.tent ? '<span class="acct-tag">a confirmar</span>' : colocado ? '<span class="acct-tag ok">colocado</span>' : '')+
     ((t.ALERTAS||[]).some(function(a){ return a.nivel==='alta'; }) ? '<span class="acct-tag mal">revisar</span>' : '')+
+    '<div class="acct-ent'+(tarde?' mal':'')+'"><span class="material-symbols-outlined">'+(tarde?'warning':'directions_car')+'</span>'+accTEsc_(accTEntregaTxt_(t.ENTREGA))+(tarde?' · antes del turno':'')+'</div>'+
   '</div>';
 }
 
@@ -9926,6 +9965,36 @@ function accTRefrescar_(){
 }
 
 // ---------------------------- detalle de la entrega ----------------------------
+function accTRenderHeadAlerta_(r, ts){
+  var el = document.getElementById('dAccTurnoAlerta'); if(!el) return;
+  var activos = (ts||[]).filter(function(t){ return t.ESTADO!=='CANCELADO'; });
+  if(!activos.length){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  var peor = 'ok';   // color del recuadro: el del pedido más urgente
+  var orden = {ok:0, info:1, warn:2, danger:3};
+  var filas = activos.map(function(t){
+    var tono, icono, titulo, sub = accTEsc_(t.ACCESORIO);
+    var turno = t.TURNO ? new Date(t.TURNO) : null;
+    if(t.ESTADO==='COLOCADO'){ tono='ok'; icono='task_alt'; titulo='Accesorio colocado en Postventa'; }
+    else if(t.ESTADO==='CONFIRMADO' && turno){
+      if(accTTurnoTarde_(t, turno)){ tono='danger'; icono='warning'; titulo='Accesorio programado DESPUÉS de la entrega: '+accTFecha_(turno); sub += ' · '+accTEsc_(accTEntregaTxt_(t.ENTREGA)); }
+      else { tono='info'; icono='event_available'; titulo='Accesorio programado en Postventa · '+accTFecha_(turno); }
+    }
+    else if(t.ESTADO==='PROPUESTO'){ tono='warn'; icono='event_upcoming'; titulo='Accesorio: Postventa propuso '+accTPropuestas_(t).map(accTFecha_).join(' o ')+' — falta confirmar'; }
+    else if(t.ESTADO==='ESPERA_REPUESTO'){
+      var ll = t.LLEGADA_REPUESTO ? new Date(t.LLEGADA_REPUESTO) : null;
+      tono='warn'; icono='inventory_2'; titulo='Accesorio esperando repuesto'+(ll ? ' · llega aprox. '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1) : '');
+    }
+    else { tono='warn'; icono='mail'; titulo='Accesorio pedido: Postventa todavía no dio turno'; }
+    if((t.ALERTAS||[]).some(function(a){ return a.nivel==='alta'; }) && tono!=='danger' && t.ESTADO!=='COLOCADO') tono = 'danger';
+    if(orden[tono] > orden[peor]) peor = tono;
+    return '<div class="acct-head-fila"><span class="material-symbols-outlined">'+icono+'</span><div><div class="t">'+titulo+'</div><div class="s">'+sub+'</div></div></div>';
+  });
+  var col = {ok:['var(--ok)','var(--ok-soft)'], info:['var(--invertido)','var(--invertido-soft)'], warn:['var(--warn)','var(--warn-soft)'], danger:['var(--danger)','var(--danger-soft)']}[peor];
+  el.className = 'acct-head';
+  el.style.display = 'block';
+  el.style.color = col[0]; el.style.borderColor = col[0]; el.style.background = col[1];
+  el.innerHTML = filas.join('');
+}
 function accTEventosEntrega_(r){
   var out = [];
   (ACCT_DATA||[]).forEach(function(t){
@@ -9935,9 +10004,11 @@ function accTEventosEntrega_(r){
 }
 function accTRenderDrawer_(r, sinCargar){
   var box = document.getElementById('dAccTurno'); if(!box) return;
+  if(!ACCT_DATA){ var hl = document.getElementById('dAccTurnoAlerta'); if(hl) hl.style.display = 'none'; }
   var pintar = function(){
     if(detailId!==r.id || detailMarca!==r.marca) return;
     var ts = (ACCT_DATA||[]).filter(function(t){ return t.ENTREGA && t.ENTREGA.marca===r.marca && String(t.ENTREGA.id)===String(r.id); });
+    accTRenderHeadAlerta_(r, ts);
     if(!ts.length){ box.innerHTML = ''; return; }
     if(ts.some(function(t){ return (t.EVENTOS||[]).length; }) && typeof renderHistorialUI==='function') renderHistorialUI(r);
     var puede = accTPuedeEditar_();
