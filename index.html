@@ -9803,7 +9803,7 @@ function accTCardHTML_(t){
   var h = '<div class="acct-card'+(accTUI.foco===t.THREAD_ID?' foco':'')+'" id="acct-'+t.THREAD_ID+'" style="border-left-color:'+(b?'var('+b.color+')':'var(--hairline)')+';">'+
     '<div class="acct-card-top"><div>'+(b?'<b style="color:var('+b.color+');">'+b.label+'</b> · ':'')+'<b>'+accTEsc_(t.CLIENTE)+'</b>'+(t.NRO_CLIENTE?' <span class="acct-vin">('+accTEsc_(t.NRO_CLIENTE)+')</span>':'')+' · <span class="acct-vin">'+accTEsc_((e && e.chasis) || t.VIN)+'</span></div>'+
     '<span class="acct-badge" style="color:'+st.color+';background:'+st.soft+';"><span class="material-symbols-outlined">'+st.icon+'</span>'+st.label+'</span></div>'+
-    '<div class="acct-linea">'+accTEsc_(t.UNIDAD)+' · <b style="color:var(--text);">'+accTEsc_(t.ACCESORIO)+'</b>'+(t.COSTO?' · '+accTEsc_(t.COSTO):'')+(t.FORMA_PAGO?' · '+accTEsc_(t.FORMA_PAGO):'')+'</div>'+
+    '<div class="acct-linea">'+(t.TIPO_PEDIDO==='Reserva'?'<span class="acct-tag" style="margin:0 4px 0 0;">Reserva</span>':'')+accTEsc_(t.UNIDAD)+' · <b style="color:var(--text);">'+accTEsc_(t.ACCESORIO)+'</b>'+(t.COSTO?' · '+accTEsc_(t.COSTO):'')+(t.FORMA_PAGO?' · '+accTEsc_(t.FORMA_PAGO):'')+(t.OFERTA?' · Oferta '+accTEsc_(t.OFERTA):'')+'</div>'+
     '<div class="acct-linea faint">'+(pedido?'Pedido el '+accTP2_(pedido.getDate())+'/'+accTP2_(pedido.getMonth()+1)+' '+accTHora_(pedido)+(t.SOLICITADO_POR?' por '+accTEsc_(t.SOLICITADO_POR):''):'')+' · '+
       (e ? (e.entregada ? 'Unidad ya entregada' : 'Entrega '+accTEsc_(e.fecha)+(e.hora?' '+accTEsc_(e.hora):''))+(e.sucursal?' · '+accTEsc_(e.sucursal):'') : 'No está cargada en el Planning'+(t.ENTREGA_ESTIMADA?' (mail: '+accTEsc_(t.ENTREGA_ESTIMADA)+')':''))+
     '</div>'+
