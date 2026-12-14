@@ -5073,7 +5073,9 @@ function accAlertas_(t, hit, hoy){
   }
   if(t.ESTADO==='PROPUESTO' && horas(t.FECHA_ESTADO) > ACC_CFG.HORAS_SIN_CONFIRMAR)
     a.push({nivel:'media', texto:'Turno propuesto sin confirmar'});
-  if(t.ESTADO==='CONFIRMADO' && t.TURNO instanceof Date && t.TURNO < hoy)
+  if(t.TURNO instanceof Date && t.FECHA_SOLICITUD instanceof Date && t.TURNO < new Date(t.FECHA_SOLICITUD.getTime() - 864e5))
+    a.push({nivel:'alta', texto:'La fecha del turno ('+accFmtCorto_(t.TURNO)+' '+t.TURNO.getFullYear()+') es anterior al pedido: revisar y corregir con "Cambiar turno"'});
+  else if(t.ESTADO==='CONFIRMADO' && t.TURNO instanceof Date && t.TURNO < hoy)
     a.push({nivel:'media', texto:'Turno vencido: marcar como colocado'});
   if(t.TURNO instanceof Date && hit && !hit.entregada && hit.fechaDate && t.TURNO > hit.fechaDate)
     a.push({nivel:'alta', texto:'El turno es posterior a la fecha de entrega ('+hit.fecha+')'});
@@ -5235,14 +5237,30 @@ function accExtraerFechas_(txt, base){
     d.setHours(+m[2], m[3] ? +m[3] : 0, 0, 0);
     out.push(d);
   }
-  var reFecha = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?:[^\d\n]{0,12}?(\d{1,2})(?:[:.](\d{2}))?\s*(?:hs|h)?)?/g;
+  var reFecha = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,5}))?(?:[^\d\n]{0,12}?(\d{1,2})(?:[:.](\d{2}))?\s*(?:hs|h)?)?/g;
   while((m = reFecha.exec(t))){
     var dia = +m[1], mes = +m[2];
     if(mes<1 || mes>12 || dia<1 || dia>31) continue;
-    var y = m[3] ? +m[3] : base.getFullYear(); if(y < 100) y += 2000;
+    var y = m[3] ? +m[3] : base.getFullYear(); if(m[3] && m[3].length===2) y += 2000;
+    // Año mal tipeado (206, 20266, 2062…): se usa el año del mail.
+    if(m[3] && (y < 2000 || Math.abs(y - base.getFullYear()) > 1)) y = base.getFullYear();
     var hh = (m[4] && +m[4] <= 23) ? +m[4] : 0;
     var f = new Date(y, mes-1, dia, hh, m[5] ? +m[5] : 0);
-    if(!m[3] && f < new Date(base.getFullYear(), base.getMonth(), base.getDate())) f.setFullYear(y+1);
+    var hoyMail = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    // Un turno nunca es anterior al mail que lo da. Sin año, o con el año mal tipeado
+    // ("18/12/25" escrito en diciembre de 2026), se toma el próximo 18/12 desde el mail.
+    if(f < hoyMail){
+      if(m[3] && y < base.getFullYear()){
+        f.setFullYear(base.getFullYear());              // año anterior mal tipeado
+        if(f < hoyMail) f.setFullYear(base.getFullYear()+1);
+      } else if(m[3]){
+        continue;                                       // fecha pasada con año correcto: es una referencia, no un turno
+      } else if(hoyMail - f < 60*864e5){
+        continue;                                       // "10/12" dicho el 11/12: referencia a algo que ya pasó
+      } else {
+        f.setFullYear(y+1);                             // "5/1" dicho en diciembre: enero que viene
+      }
+    }
     out.push(f);
   }
   var unicos = {};
