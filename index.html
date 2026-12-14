@@ -3319,7 +3319,7 @@
         </div>
 
         <div class="app-view" id="viewAccesorios">
-          <div class="view-header"><h2>Accesorios</h2><p>Turnos de colocación de accesorios. Se arman solos con los mails <b>"VENTA DE ACCESORIOS"</b> de Administración de Ventas y las respuestas de Postventa; cada movimiento queda en el historial de la entrega.</p></div>
+          <div class="view-header"><h2>Accesorios</h2><p>Turnos de colocación de accesorios. Se arman solos con los mails que tienen <b>“accesorio”</b> en el asunto (ventas y reservas) y las respuestas de Postventa; cada movimiento queda en el historial de la entrega.</p></div>
           <div id="accTCont"></div>
         </div>
 
@@ -10027,7 +10027,8 @@ function accTRenderHeadAlerta_(r, ts){
     else { tono='warn'; icono='mail'; titulo = t.ULTIMA_RESPUESTA ? 'Accesorio: Postventa respondió, falta la fecha del turno' : 'Accesorio pedido: Postventa todavía no dio turno'; }
     if((t.ALERTAS||[]).some(function(a){ return a.nivel==='alta'; }) && tono!=='danger' && t.ESTADO!=='COLOCADO') tono = 'danger';
     if(orden[tono] > orden[peor]) peor = tono;
-    return '<div class="acct-head-fila"><span class="material-symbols-outlined">'+icono+'</span><div><div class="t">'+titulo+'</div><div class="s">'+sub+'</div></div></div>';
+    return '<div class="acct-head-fila"><span class="material-symbols-outlined">'+icono+'</span><div style="flex:1;"><div class="t">'+titulo+'</div><div class="s">'+sub+'</div></div>'+
+      (typeof ayudaHTML_==='function' ? ayudaHTML_('acc-avisos', 'Qué significa este aviso') : '')+'</div>';
   });
   var col = {ok:['var(--ok)','var(--ok-soft)'], info:['var(--invertido)','var(--invertido-soft)'], warn:['var(--warn)','var(--warn-soft)'], danger:['var(--danger)','var(--danger-soft)']}[peor];
   el.className = 'acct-head';
@@ -13146,6 +13147,7 @@ document.addEventListener('DOMContentLoaded', function(){
   poner('#dSinConfirmarBtn', 'preparacion2', 'Cómo funciona “Sin fecha confirmada”');
   poner('#dTrasladoBtn', 'traslado', 'Cómo marcar una unidad para traslado');
   poner('#dEntregaFallidaBtn', 'dia', 'Qué hacer si no se pudo entregar');
+  poner('#viewAccesorios .view-header h2', 'acc-turnos', 'Cómo funcionan los turnos de accesorios por mail');
   // (sin "?" en el botón de Acceso libre)
   var lbl = function(inputId, slide, tip){ var el=document.getElementById(inputId); if(!el) return; var ff=el.closest('.form-field'); var l=ff&&ff.querySelector('label'); if(l && !l.querySelector('.ayuda-manual')) l.insertAdjacentHTML('beforeend', ayudaHTML_(slide, tip)); };
   lbl('nAccesoriosBuscador','acc1','Cómo cargar accesorios');
