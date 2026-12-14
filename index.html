@@ -2039,10 +2039,10 @@
   #tvSingleWrap .tv3-top .tv-single-time .d{font-size:clamp(12px,min(1.2cqw,calc(var(--tvu)*2.2)),20px);font-weight:600;color:#11141A;}
   #tvSingleWrap .tv3-body{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:0;position:relative;padding:0 0 0 clamp(18px,4cqw,64px);}
   #tvSingleWrap .tv3-info{position:relative;z-index:1;min-width:0;}
-  #tvSingleWrap .tv3-hola{font-family:var(--f-titulo);font-style:italic;font-weight:800;font-size:clamp(30px,min(5.2cqw,calc(var(--tvu)*10)),96px);line-height:1;color:#11141A;display:flex;align-items:center;gap:clamp(8px,1cqw,18px);letter-spacing:-.01em;}
+  #tvSingleWrap .tv3-hola{font-family:var(--f-titulo);font-style:italic;font-weight:800;font-size:clamp(34px,min(6.6cqw,calc(var(--tvu)*12.5)),124px);line-height:1;color:#11141A;display:flex;align-items:center;gap:clamp(8px,1cqw,18px);letter-spacing:-.01em;}
   #tvSingleWrap .tv3-barra{display:inline-block;width:clamp(8px,.8cqw,14px);height:.8em;background:var(--tv-accent);transform:skewX(-20deg);border-radius:3px;}
   #tvSingleWrap .tv3-subr{display:block;color:var(--tv-accent);width:clamp(160px,22cqw,420px);height:calc(var(--tvu)*2.2);margin:calc(var(--tvu)*.6) 0 calc(var(--tvu)*1.4) clamp(28px,3cqw,56px);}
-  #tvSingleWrap .tv3-cliente{font-size:clamp(28px,min(4.2cqw,calc(var(--tvu)*8)),84px) !important;text-transform:none !important;line-height:1.05 !important;margin:0 0 calc(var(--tvu)*.8) !important;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#11141A;}
+  #tvSingleWrap .tv3-cliente{font-size:clamp(32px,min(5.3cqw,calc(var(--tvu)*10)),106px) !important;text-transform:none !important;line-height:1.05 !important;margin:0 0 calc(var(--tvu)*.8) !important;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#11141A;}
   #tvSingleWrap .tv3-auto{font-style:italic;font-weight:600;font-size:clamp(15px,min(1.8cqw,calc(var(--tvu)*3.4)),34px);color:#11141A;margin-bottom:calc(var(--tvu)*2.4);}
   #tvSingleWrap .tv3-auto b{color:var(--tv-accent);font-weight:800;}
   #tvSingleWrap .tv2-vin{color:#8A92A3;font-size:.8em;font-style:normal;}
@@ -2108,10 +2108,10 @@
   #tvSingleWrap .tvm-hora .d{font-size:1.45cqw;margin-top:.5cqw;color:rgba(255,255,255,.85);text-transform:capitalize;}
   #tvSingleWrap .tvm-info{position:absolute;left:3.4cqw;top:calc(10cqw + var(--crop));width:max-content;max-width:64cqw;z-index:3;transform-origin:0 0;}
   #tvSingleWrap .tvm-nav .tvm-info{top:calc(15cqw + var(--crop));}
-  #tvSingleWrap .tvm-hola{display:flex;align-items:center;gap:1cqw;font-size:2.6cqw;font-weight:700;line-height:1;}
-  #tvSingleWrap .tvm-barra{width:.8cqw;height:2.8cqw;background:var(--m-acc);transform:skewX(-18deg);}
-  #tvSingleWrap .tvm-subr{display:block;width:12cqw;height:.8cqw;margin:.3cqw 0 .7cqw 1.8cqw;color:var(--m-acc);}
-  #tvSingleWrap .tvm-cliente{font-size:5.2cqw;font-weight:800;line-height:1.05;letter-spacing:-.01em;white-space:nowrap;}
+  #tvSingleWrap .tvm-hola{display:flex;align-items:center;gap:1.2cqw;font-size:3.6cqw;font-weight:800;line-height:1;}
+  #tvSingleWrap .tvm-barra{width:1cqw;height:3.8cqw;background:var(--m-acc);transform:skewX(-18deg);}
+  #tvSingleWrap .tvm-subr{display:block;width:16cqw;height:1cqw;margin:.4cqw 0 .8cqw 2.2cqw;color:var(--m-acc);}
+  #tvSingleWrap .tvm-cliente{font-size:6.5cqw;font-weight:800;line-height:1.05;letter-spacing:-.01em;white-space:nowrap;}
   #tvSingleWrap .tvm-auto{margin-top:.9cqw;font-size:1.6cqw;color:rgba(255,255,255,.9);}
   #tvSingleWrap .tvm-auto b{font-weight:700;}
   #tvSingleWrap .tvm-vin{color:rgba(255,255,255,.7);letter-spacing:.02em;}
@@ -6558,7 +6558,7 @@ function tvmAjustar_(){
     var info = st.querySelector('.tvm-info'), nom = st.querySelector('.tvm-cliente'); if(!info || !nom) return;
     var W = st.getBoundingClientRect().width; if(!W) return;
     info.style.transform = ''; nom.style.fontSize = '';
-    var maxW = W*0.60, base = W*0.052;
+    var maxW = W*0.62, base = W*0.065;
     var t = nom.firstChild ? nom.firstChild.textContent : '';
     nom.style.fontSize = base+'px';
     // el ancho del texto sin el botón de "familia"
