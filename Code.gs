@@ -28,6 +28,7 @@ function doGet(e) {
     else if (action === 'seguimientoGestionCasos') result = obtenerSeguimientoGestionCasos_(e.parameter);
     else if (action === 'catalogoAccesorios') result = {ok:true, catalogo: listarCatalogoAccesorios_()};
     else if (action === 'reporteAccesorios') result = reporteAccesorios_();
+    else if (action === 'accesoriosTurnos') result = accListar_();
     else if (action === 'unidadesPreparacion') result = {ok:true, unidades: listarUnidadesPreparacion_()};
     else if (action === 'checklistPreparacionConfig') result = {ok:true, config: listarChecklistPreparacionConfig_()};
     else if (action === 'prepDashboardSupervisor') result = prepDashboardSupervisor_();
@@ -128,6 +129,9 @@ else if(action==='eliminarItemCatalogoAccesorios') result = eliminarItemCatalogo
     else if(action==='agregarItemChecklistPreparacionConfig') result = agregarItemChecklistPreparacionConfig_(p.nombre);
     else if(action==='eliminarItemChecklistPreparacionConfig') result = eliminarItemChecklistPreparacionConfig_(p.nombre);
     else if(action==='prepVincularEntrega') result = prepVincularEntrega_(p.id, p.entregaId, p.fecha, p.autor);
+    else if(action==='accConfirmarTurno') result = accConfirmarTurno_(p.threadId, p.fecha, p.usuario);
+    else if(action==='accCambiarEstado') result = accCambiarEstado_(p.threadId, p.estado, p.usuario, p.nota);
+    else if(action==='accSincronizar') result = accSincronizar();
     else result = {error:'acción desconocida: '+action};
   }catch(err){
     result = {error:String(err)};

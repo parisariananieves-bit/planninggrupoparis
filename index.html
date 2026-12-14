@@ -668,6 +668,68 @@
   .mini-modulo-btn.ver-only::after{content:"👁";position:absolute;bottom:-3px;right:-3px;font-size:8px;line-height:1;}
   .mini-modulo-btn:hover{filter:brightness(1.15);}
   .permiso-segmentado{display:flex;border:1px solid var(--hairline);border-radius:8px;overflow:hidden;flex-shrink:0;}
+  /* --- Logística → Accesorios (turnos de colocación desde los mails de Ventas) --- */
+  .acct-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0;}
+  .acct-kpi{background:var(--panel);border:1px solid var(--hairline);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);}
+  .acct-kpi:hover{background:var(--panel-2);}
+  .acct-kpi .n{font-size:22px;font-weight:800;font-family:var(--f-titulo);line-height:1.1;}
+  .acct-kpi .l{font-size:11px;color:var(--text-faint);margin-top:3px;}
+  .acct-barra{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .acct-tabs{display:inline-flex;border:1px solid var(--hairline);border-radius:8px;overflow:hidden;}
+  .acct-tab{border:none;border-right:1px solid var(--hairline);background:var(--panel-2);color:var(--text-dim);font-size:12px;font-weight:600;padding:7px 12px;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:inherit;}
+  .acct-tab:last-child{border-right:none;}
+  .acct-tab .material-symbols-outlined{font-size:16px;}
+  .acct-tab.activo{background:var(--accent-soft);color:var(--text);}
+  .acct-btn{border:1px solid var(--hairline);background:var(--panel);color:var(--text);border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;text-decoration:none;line-height:1.2;}
+  .acct-btn:hover{background:var(--panel-2);}
+  .acct-btn:disabled{opacity:.6;cursor:wait;}
+  .acct-btn.primario{border-color:var(--ok);color:var(--ok);}
+  .acct-btn.peligro{color:var(--danger);}
+  .acct-btn .material-symbols-outlined{font-size:15px;}
+  .acct-select{background:var(--panel-2);border:1px solid var(--hairline);border-radius:8px;color:var(--text);padding:6px 9px;font-size:12px;font-family:inherit;}
+  .acct-semana-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .acct-leyenda{margin-left:auto;font-size:10.5px;color:var(--text-faint);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .acct-ley{display:inline-block;width:12px;height:9px;border-radius:3px;border:1px solid var(--hairline);margin-left:6px;}
+  .acct-ley.conf{background:var(--panel-2);border-left:3px solid var(--accent);}
+  .acct-ley.tent{border-style:dashed;}
+  .acct-ley.col{background:var(--ok-soft);}
+  .acct-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
+  .acct-dia{background:var(--panel);border:1px solid var(--hairline);border-radius:10px;padding:8px;min-height:140px;}
+  .acct-dia.hoy{border-color:var(--accent);box-shadow:inset 0 2px 0 var(--accent);}
+  .acct-dia-t{font-size:11px;font-weight:700;color:var(--text-dim);margin-bottom:6px;display:flex;justify-content:space-between;}
+  .acct-dia-vacio{font-size:10.5px;color:var(--text-faint);padding:6px 2px;}
+  .acct-chip{border:1px solid var(--hairline);border-left:4px solid var(--hairline);border-radius:7px;padding:6px 8px;margin-bottom:6px;font-size:11.5px;cursor:pointer;background:var(--panel-2);line-height:1.35;word-break:break-word;}
+  .acct-chip:hover{border-color:var(--text-faint);}
+  .acct-chip small{color:var(--text-faint);display:block;font-size:10.5px;}
+  .acct-chip.tent{border-style:dashed;border-left-style:solid;background:transparent;}
+  .acct-chip.col{background:var(--ok-soft);opacity:.8;}
+  .acct-tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:1px 5px;margin:4px 4px 0 0;}
+  .acct-tag.ok{color:var(--ok);background:var(--ok-soft);}
+  .acct-tag.mal{color:var(--danger);background:var(--danger-soft);}
+  .acct-pie{margin-top:12px;font-size:12px;color:var(--text-dim);}
+  .acct-card{background:var(--panel);border:1px solid var(--hairline);border-left:4px solid var(--hairline);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+  .acct-card.foco{box-shadow:0 0 0 2px var(--accent);}
+  .acct-card-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;}
+  .acct-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+  .acct-badge .material-symbols-outlined{font-size:14px;}
+  .acct-linea{font-size:11.5px;color:var(--text-dim);margin-top:5px;}
+  .acct-linea.faint{color:var(--text-faint);font-size:10.5px;}
+  .acct-vin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-faint);}
+  .acct-turno{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:8px;}
+  .acct-turno>.material-symbols-outlined{font-size:16px;color:var(--text-faint);}
+  .acct-turno small{color:var(--text-faint);font-size:10.5px;}
+  .acct-prop{border:1px dashed var(--warn);background:var(--warn-soft);color:var(--text);border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .acct-prop:hover{border-style:solid;}
+  .acct-alerta{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;margin-top:6px;}
+  .acct-acciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;}
+  .acct-acciones:empty{display:none;}
+  .acct-otra summary{list-style:none;}
+  .acct-otra summary::-webkit-details-marker{display:none;}
+  .acct-otra[open]{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;}
+  .acct-otra input{background:var(--panel-2);border:1px solid var(--hairline);border-radius:7px;color:var(--text);padding:5px 8px;font-size:12px;font-family:inherit;}
+  .acct-vacio{padding:30px;text-align:center;color:var(--text-faint);font-size:12.5px;background:var(--panel);border:1px solid var(--hairline);border-radius:10px;}
+  .acct-mini{border:1px solid var(--hairline);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:var(--panel-2);}
+  @media (max-width:900px){ .acct-grid{grid-template-columns:1fr;} .acct-dia{min-height:0;} .acct-leyenda{margin-left:0;} }
   .seg-btn{border:none;background:var(--panel-2);color:var(--text-faint);font-size:10.5px;font-weight:600;padding:6px 10px;cursor:pointer;border-right:1px solid var(--hairline);white-space:nowrap;}
   .seg-btn:last-child{border-right:none;}
   .seg-btn:hover{background:var(--panel);color:var(--text);}
@@ -2913,6 +2975,7 @@
           <button class="nav-subitem" id="subLogisticaPreparacion" onclick="setAppView('auditoria')">Preparación</button>
           <button class="nav-subitem" id="subLogisticaTraslado" onclick="setAppView('traslados')">Traslado</button>
           <button class="nav-subitem" id="subLogisticaFaltantes" onclick="setAppView('faltantes')">Faltantes</button>
+          <button class="nav-subitem" id="subLogisticaAccesorios" onclick="setAppView('accesorios')">Accesorios</button>
         </div>
         <button class="nav-item" id="navReportes" title="Reportes" onclick="irAReportes()"><span class="material-symbols-outlined">analytics</span><span class="nav-label">Reportes</span></button>
         <div class="nav-submenu" id="submenuReportes" style="display:none;">
@@ -3244,6 +3307,11 @@
             </select>
           </div>
           <div id="faltantesLista" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="app-view" id="viewAccesorios">
+          <div class="view-header"><h2>Accesorios</h2><p>Turnos de colocación de accesorios. Se arman solos con los mails <b>"VENTA DE ACCESORIOS"</b> de Administración de Ventas y las respuestas de Postventa; cada movimiento queda en el historial de la entrega.</p></div>
+          <div id="accTCont"></div>
         </div>
 
         <div class="app-view" id="viewAuditoria">
@@ -4621,6 +4689,7 @@
     <div class="section">
       <div class="section-title">Accesorios</div>
       <label class="acc-coord"><input type="checkbox" id="dAccCoordinando" onchange="guardarAccCoordinando_(this.checked)"> Todavía se están coordinando los accesorios</label>
+      <div id="dAccTurno"></div>
       <div id="dAccesoriosLista"></div>
       <div class="acc-buscador-wrap" style="position:relative;margin-top:6px;">
         <input id="dAccesoriosBuscador" placeholder="+ Buscar y agregar un accesorio (ej: Cubrecárter)..." autocomplete="off" oninput="filtrarBuscadorAccesorios_(this.value)" onfocus="filtrarBuscadorAccesorios_(this.value)" style="width:100%;background:var(--panel-2);border:1px solid var(--hairline);border-radius:8px;color:var(--text);padding:9px 10px;font-family:'Inter',sans-serif;font-size:12.5px;">
@@ -5532,8 +5601,8 @@ function olvidePasswordUI(){
 }
 // Oculta/deshabilita lo que el rol actual no puede tocar. Se llama al loguearse
 // y cada vez que se renderiza la tabla o se abre el detalle de una entrega.
-var MODULOS_LIST = ['dashboard','nuevaentrega','calendario','lista','traslados','faltantes','preparacion','reportes','historialcoms','casos','notificaciones','maestro','tv'];
-var MODULOS_NAV_ID = {dashboard:'navDashboard', nuevaentrega:'navNuevaentrega', calendario:'navCalendario', lista:'navLista', traslados:'subLogisticaTraslado', faltantes:'subLogisticaFaltantes', preparacion:'subLogisticaPreparacion', reportes:'navReportes', historialcoms:'subCalidadHistorialComs', casos:'navCasos', notificaciones:'navNotificaciones', maestro:'navMaestro', tv:'navTv'};
+var MODULOS_LIST = ['dashboard','nuevaentrega','calendario','lista','traslados','faltantes','accesorios','preparacion','reportes','historialcoms','casos','notificaciones','maestro','tv'];
+var MODULOS_NAV_ID = {dashboard:'navDashboard', nuevaentrega:'navNuevaentrega', calendario:'navCalendario', lista:'navLista', traslados:'subLogisticaTraslado', faltantes:'subLogisticaFaltantes', accesorios:'subLogisticaAccesorios', preparacion:'subLogisticaPreparacion', reportes:'navReportes', historialcoms:'subCalidadHistorialComs', casos:'navCasos', notificaciones:'navNotificaciones', maestro:'navMaestro', tv:'navTv'};
 function aplicarPermisosUI(){
   var puede = puedeEditar();
   var modulosDelUsuario = modulosUsuarioActual();
@@ -5561,7 +5630,7 @@ function aplicarPermisosUI(){
     // sacó a pedido explícito, para que la configuración de permisos sea
     // la única fuente de verdad (igual que ya se hizo con puedeEditarModulo_).
     if(mod==='maestro') visible = esCalidad();
-    else if(mod==='preparacion'){
+    else if(mod==='preparacion' || mod==='accesorios'){
       // Mismo criterio: por defecto lo ven Logística/Supervisor/Maestro,
       // pero si hay una lista explícita en Permisos, esa lista manda —
       // sin excepción de rol.
@@ -5599,7 +5668,8 @@ function aplicarPermisosUI(){
     var trasladosVisible = document.getElementById('subLogisticaTraslado').style.display !== 'none';
     var faltantesVisible = document.getElementById('subLogisticaFaltantes').style.display !== 'none';
     var preparacionVisible = document.getElementById('subLogisticaPreparacion').style.display !== 'none';
-    seccionLogistica.style.display = (trasladosVisible || faltantesVisible || preparacionVisible) ? '' : 'none';
+    var accesoriosVisible = document.getElementById('subLogisticaAccesorios').style.display !== 'none';
+    seccionLogistica.style.display = (trasladosVisible || faltantesVisible || preparacionVisible || accesoriosVisible) ? '' : 'none';
   }
   document.body.classList.toggle('role-tv', esTvRecepcion());
 }
@@ -5769,17 +5839,17 @@ function mostrarUltimoIngreso_(nombre, ultimoIngreso){
 // (antes se mostraban solo los íconos, todos amontonados en una fila).
 var ETIQUETAS_MODULOS_ = {
   dashboard:'Inicio', nuevaentrega:'Programar Entrega', calendario:'Calendario', lista:'Entregas (detalle y edición)',
-  traslados:'Traslados', faltantes:'Faltantes', preparacion:'Preparación', reportes:'Reportes',
+  traslados:'Traslados', faltantes:'Faltantes', accesorios:'Accesorios (turnos)', preparacion:'Preparación', reportes:'Reportes',
   historialcoms:'Historial de Comunicaciones', casos:'Reportar Caso', notificaciones:'Bandeja de entrada',
   manual:'Manual', maestro:'Configuración', tv:'TV Entregas'
 };
 var GRUPOS_MODULOS_ = [
   {titulo:'General', modulos:['dashboard','nuevaentrega','calendario','lista','reportes','tv']},
-  {titulo:'Logística', modulos:['preparacion','traslados','faltantes']},
+  {titulo:'Logística', modulos:['preparacion','traslados','faltantes','accesorios']},
   {titulo:'Comunicación y casos', modulos:['historialcoms','casos','notificaciones']},
   {titulo:'Administración', modulos:['maestro']}
 ];
-var iconos = {dashboard:'dashboard', nuevaentrega:'add_circle', calendario:'calendar_today', lista:'list_alt', traslados:'local_shipping', faltantes:'assignment_late', preparacion:'checklist', reportes:'analytics', historialcoms:'forum', casos:'report', notificaciones:'notifications', manual:'menu_book', maestro:'settings', tv:'tv'};
+var iconos = {dashboard:'dashboard', nuevaentrega:'add_circle', calendario:'calendar_today', lista:'list_alt', traslados:'local_shipping', faltantes:'assignment_late', accesorios:'build', preparacion:'checklist', reportes:'analytics', historialcoms:'forum', casos:'report', notificaciones:'notifications', manual:'menu_book', maestro:'settings', tv:'tv'};
 function abrirModalPermisos_(usuario){
   var u = (window._usuariosCache||[]).find(function(x){return x.usuario===usuario;});
   if(!u) return;
@@ -6249,7 +6319,7 @@ function activarVistaPrevia(){
 // ============================================================
 // NAVEGACIÓN POR VISTAS (Dashboard / Calendario / Lista / Maestro)
 // ============================================================
-var VISTAS_APP = ['dashboard','calendario','lista','historialcoms','casos','notificaciones','traslados','faltantes','preparacion','auditoria','maestro','nuevaentrega','tv'];
+var VISTAS_APP = ['dashboard','calendario','lista','historialcoms','casos','notificaciones','traslados','faltantes','accesorios','preparacion','auditoria','maestro','nuevaentrega','tv'];
 // ============================================================
 // MODO TV — pantalla de solo lectura para monitor de la concesionaria.
 // Se actualiza sola (usa el mismo refresco silencioso de cada 25s que
@@ -6756,7 +6826,7 @@ function setAppView(view){
     var navMaestro = document.getElementById('navMaestro'); if(navMaestro) navMaestro.classList.remove('expanded');
     if(window._intervalUsuariosTabla){ clearInterval(window._intervalUsuariosTabla); window._intervalUsuariosTabla = null; }
   }
-  var VISTAS_LOGISTICA_ = {traslados:'subLogisticaTraslado', faltantes:'subLogisticaFaltantes', preparacion:'subLogisticaPreparacion', auditoria:'subLogisticaPreparacion'};
+  var VISTAS_LOGISTICA_ = {traslados:'subLogisticaTraslado', faltantes:'subLogisticaFaltantes', accesorios:'subLogisticaAccesorios', preparacion:'subLogisticaPreparacion', auditoria:'subLogisticaPreparacion'};
   var subL = document.getElementById('submenuLogistica');
   var navL = document.getElementById('navSeccionLogistica');
   if(VISTAS_LOGISTICA_[view]){
@@ -6784,6 +6854,7 @@ function setAppView(view){
   if(view==='notificaciones'){ renderNotificaciones(); }
   if(view==='traslados'){ trasAbrir_(); }
   if(view==='faltantes'){ renderFaltantes(); }
+  if(view==='accesorios'){ accTAbrir_(); }
   if(view==='auditoria'){ audAbrir_(); }
   if(typeof audBarraSel_==='function') audBarraSel_();
 }
@@ -7549,6 +7620,7 @@ function renderAll(){
   if(currentAppView==='kanban') renderKanban();
   if(currentAppView==='traslados' && typeof trasRender_==='function') trasRender_();
   if(currentAppView==='faltantes') renderFaltantes();
+  if(currentAppView==='accesorios' && ACCT_DATA) accTRender_();
   if(currentAppView==='auditoria' && typeof audRender_==='function'){ audRender_(); }
 }
 function renderCanalToggle(){
@@ -9520,6 +9592,345 @@ function renderFaltantes(){
       '<div style="font-size:10.5px;color:var(--text-faint);margin-top:3px;">Faltan: '+info.items.filter(function(it){return it.estado!=='colocado';}).map(function(it){return it.label;}).join(', ')+'</div>'+
     '</div>';
   }).join('');
+}
+
+// ============================================================
+// LOGÍSTICA → ACCESORIOS — turnos de colocación
+// Los pedidos salen de los mails "VENTA DE ACCESORIOS" (Administración de
+// Ventas → Postventa) que el backend lee del Gmail cada 15 min (Accesorios.gs).
+// Acá: calendario semanal de turnos, lista de pedidos con alertas y el bloque
+// de turno dentro de la sección Accesorios del detalle de la entrega.
+// ============================================================
+var ACCT_DATA = null, ACCT_CARGADO_EN = 0, ACCT_CARGANDO = null;
+var accTUI = {tab:'calendario', semana:null, estado:'activos', q:'', foco:null};
+var ACCT_ESTADOS = {
+  SOLICITADO:{label:'Sin turno', color:'var(--pending)', soft:'var(--pending-soft)', icon:'mail'},
+  PROPUESTO:{label:'Turno propuesto', color:'var(--warn)', soft:'var(--warn-soft)', icon:'event_upcoming'},
+  CONFIRMADO:{label:'Turno confirmado', color:'var(--invertido)', soft:'var(--invertido-soft)', icon:'event_available'},
+  COLOCADO:{label:'Colocado', color:'var(--ok)', soft:'var(--ok-soft)', icon:'task_alt'},
+  CANCELADO:{label:'Cancelado', color:'var(--text-faint)', soft:'var(--panel-2)', icon:'block'}
+};
+var ACCT_DIAS_ = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+function accTEsc_(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function accTP2_(n){ return String(n).padStart(2,'0'); }
+function accTFecha_(d){ return ACCT_DIAS_[d.getDay()]+' '+accTP2_(d.getDate())+'/'+accTP2_(d.getMonth()+1)+' '+accTP2_(d.getHours())+':'+accTP2_(d.getMinutes()); }
+function accTHora_(d){ return accTP2_(d.getHours())+':'+accTP2_(d.getMinutes()); }
+function accTInputLocal_(d){ return d.getFullYear()+'-'+accTP2_(d.getMonth()+1)+'-'+accTP2_(d.getDate())+'T'+accTP2_(d.getHours())+':'+accTP2_(d.getMinutes()); }
+function accTParseLocal_(v){ var m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]) : null; }
+function accTPropuestas_(t){
+  return String(t.FECHAS_PROPUESTAS||'').split('|').map(function(s){
+    var m = s.trim().match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/);
+    return m ? new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5]) : null;
+  }).filter(Boolean);
+}
+function accTInicioSemana_(d){ var x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+function accTBuscar_(tid){ return (ACCT_DATA||[]).find(function(t){ return String(t.THREAD_ID)===String(tid); }); }
+function accTPuedeEditar_(){ return typeof puedeEditarModulo_!=='function' || puedeEditarModulo_('accesorios'); }
+function accTBrand_(t){ return t.ENTREGA ? (BRANDS.find(function(b){ return b.id===t.ENTREGA.marca; }) || null) : null; }
+
+function accTCargar_(forzar){
+  if(!forzar && ACCT_DATA && Date.now()-ACCT_CARGADO_EN < 120000) return Promise.resolve(ACCT_DATA);
+  if(ACCT_CARGANDO) return ACCT_CARGANDO;
+  ACCT_CARGANDO = gasGet('accesoriosTurnos').then(function(res){
+    ACCT_CARGANDO = null;
+    if(!res || !res.ok) throw new Error((res && res.error) || 'No se pudieron cargar los turnos de accesorios');
+    ACCT_DATA = res.turnos || []; ACCT_CARGADO_EN = Date.now();
+    return ACCT_DATA;
+  }).catch(function(err){ ACCT_CARGANDO = null; throw err; });
+  return ACCT_CARGANDO;
+}
+
+// Respeta los filtros de marca y sucursal de arriba. Los pedidos cuyo VIN
+// todavía no está en el Planning se muestran siempre (no tienen marca).
+function accTVisible_(t){
+  var e = t.ENTREGA;
+  if(!e) return true;
+  if(typeof currentBrands!=='undefined' && currentBrands.indexOf(e.marca)===-1) return false;
+  if(typeof currentBranches!=='undefined' && currentBranches.length && currentBranches.indexOf(e.sucursal)===-1) return false;
+  return true;
+}
+
+// ---------------------------- vista principal ----------------------------
+function accTAbrir_(){
+  var c = document.getElementById('accTCont'); if(!c) return;
+  if(ACCT_DATA) accTRender_();
+  else c.innerHTML = '<div class="acct-vacio">Cargando turnos de accesorios…</div>';
+  accTCargar_().then(accTRender_).catch(function(err){
+    if(!ACCT_DATA) c.innerHTML = '<div class="acct-vacio" style="color:var(--danger);">'+accTEsc_(err.message)+'</div>';
+  });
+}
+
+function accTRender_(){
+  var c = document.getElementById('accTCont'); if(!c || !ACCT_DATA) return;
+  var lista = ACCT_DATA.filter(accTVisible_);
+  var ini = accTInicioSemana_(new Date()), fin = new Date(ini); fin.setDate(fin.getDate()+7);
+  var k = {sin:0, prop:0, semana:0, alertas:0};
+  lista.forEach(function(t){
+    if(t.ESTADO==='SOLICITADO') k.sin++;
+    if(t.ESTADO==='PROPUESTO') k.prop++;
+    if(t.ESTADO==='CONFIRMADO' && t.TURNO){ var d = new Date(t.TURNO); if(d>=ini && d<fin) k.semana++; }
+    if((t.ALERTAS||[]).length) k.alertas++;
+  });
+  function kpi(n, l, color, onclick){
+    return '<button type="button" class="acct-kpi" onclick="'+onclick+'"><div class="n" style="color:'+color+';">'+n+'</div><div class="l">'+l+'</div></button>';
+  }
+  var h = '<div class="acct-kpis">'+
+    kpi(k.sin, 'Sin respuesta de Postventa', 'var(--text)', "accTIrPedidos_('SOLICITADO')")+
+    kpi(k.prop, 'Turnos propuestos a confirmar', 'var(--warn)', "accTIrPedidos_('PROPUESTO')")+
+    kpi(k.semana, 'Turnos confirmados esta semana', 'var(--invertido)', "accTUI.semana=null;accTSetTab_('calendario')")+
+    kpi(k.alertas, 'Pedidos con alertas', k.alertas ? 'var(--danger)' : 'var(--ok)', "accTIrPedidos_('alertas')")+
+  '</div>';
+  h += '<div class="acct-barra"><div class="acct-tabs">'+
+    '<button type="button" class="acct-tab'+(accTUI.tab==='calendario'?' activo':'')+'" onclick="accTSetTab_(\'calendario\')"><span class="material-symbols-outlined">calendar_month</span>Calendario</button>'+
+    '<button type="button" class="acct-tab'+(accTUI.tab==='pedidos'?' activo':'')+'" onclick="accTSetTab_(\'pedidos\')"><span class="material-symbols-outlined">list_alt</span>Pedidos</button>'+
+  '</div>'+
+  (accTPuedeEditar_() ? '<button type="button" class="acct-btn" id="accTBtnSync" onclick="accTSincronizar_()" title="Lee ahora los mails nuevos (se hace solo cada 15 minutos)"><span class="material-symbols-outlined">sync</span>Leer mails ahora</button>' : '')+
+  '</div>';
+  h += accTUI.tab==='calendario' ? accTCalendarioHTML_(lista) : accTPedidosBarraHTML_();
+  c.innerHTML = h;
+  if(accTUI.tab==='pedidos') accTRenderLista_();
+}
+
+function accTSetTab_(tab){ accTUI.tab = tab; accTRender_(); }
+function accTIrPedidos_(estado){ accTUI.tab = 'pedidos'; accTUI.estado = estado; accTUI.foco = null; accTRender_(); }
+function accTMoverSemana_(n){
+  var b = accTUI.semana || accTInicioSemana_(new Date());
+  if(n===0) accTUI.semana = accTInicioSemana_(new Date());
+  else { b = new Date(b); b.setDate(b.getDate()+7*n); accTUI.semana = b; }
+  accTRender_();
+}
+function accTVerPedido_(tid){
+  accTUI.tab = 'pedidos'; accTUI.estado = 'todos'; accTUI.q = ''; accTUI.foco = tid; accTRender_();
+  var el = document.getElementById('acct-'+tid); if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ---------------------------- calendario semanal ----------------------------
+function accTCalendarioHTML_(lista){
+  var ini = accTUI.semana || accTInicioSemana_(new Date());
+  var dias = []; for(var i=0;i<6;i++){ var d = new Date(ini); d.setDate(d.getDate()+i); dias.push(d); }
+  var fin = new Date(ini); fin.setDate(fin.getDate()+7);
+  var ev = [];
+  lista.forEach(function(t){
+    if(t.ESTADO==='CANCELADO') return;
+    if(t.TURNO) ev.push({d:new Date(t.TURNO), t:t, tent:false});
+    else if(t.ESTADO==='PROPUESTO') accTPropuestas_(t).forEach(function(d){ ev.push({d:d, t:t, tent:true}); });
+  });
+  ev = ev.filter(function(x){ return x.d>=ini && x.d<fin; }).sort(function(a,b){ return a.d-b.d; });
+  var hoyKey = new Date().toDateString();
+  var rango = accTP2_(dias[0].getDate())+'/'+accTP2_(dias[0].getMonth()+1)+' al '+accTP2_(dias[5].getDate())+'/'+accTP2_(dias[5].getMonth()+1);
+  var h = '<div class="acct-semana-nav">'+
+    '<button type="button" class="acct-btn" onclick="accTMoverSemana_(-1)"><span class="material-symbols-outlined">chevron_left</span></button>'+
+    '<button type="button" class="acct-btn" onclick="accTMoverSemana_(0)">Esta semana</button>'+
+    '<button type="button" class="acct-btn" onclick="accTMoverSemana_(1)"><span class="material-symbols-outlined">chevron_right</span></button>'+
+    '<b style="font-size:13px;margin-left:4px;">Semana del '+rango+'</b>'+
+    '<span class="acct-leyenda"><i class="acct-ley conf"></i>Confirmado <i class="acct-ley tent"></i>Propuesto, a confirmar <i class="acct-ley col"></i>Colocado</span>'+
+  '</div><div class="acct-grid">';
+  dias.forEach(function(d){
+    var delDia = ev.filter(function(x){ return x.d.toDateString()===d.toDateString(); });
+    h += '<div class="acct-dia'+(d.toDateString()===hoyKey?' hoy':'')+'">'+
+      '<div class="acct-dia-t"><span>'+ACCT_DIAS_[d.getDay()]+' '+accTP2_(d.getDate())+'/'+accTP2_(d.getMonth()+1)+'</span>'+(delDia.length?'<span>'+delDia.length+'</span>':'')+'</div>'+
+      (delDia.length ? delDia.map(accTChipHTML_).join('') : '<div class="acct-dia-vacio">Sin turnos</div>')+
+    '</div>';
+  });
+  h += '</div>';
+  var sinTurno = lista.filter(function(t){ return t.ESTADO==='SOLICITADO'; }).length;
+  if(sinTurno) h += '<div class="acct-pie">'+sinTurno+' pedido'+(sinTurno>1?'s':'')+' todavía sin turno de Postventa. <a href="javascript:void(0)" onclick="accTIrPedidos_(\'SOLICITADO\')">Ver pedidos</a></div>';
+  return h;
+}
+function accTChipHTML_(x){
+  var t = x.t, b = accTBrand_(t);
+  var colocado = t.ESTADO==='COLOCADO';
+  var modelo = (t.ENTREGA && t.ENTREGA.modelo) || t.UNIDAD || '';
+  return '<div class="acct-chip'+(x.tent?' tent':'')+(colocado?' col':'')+'" style="border-left-color:'+(b?'var('+b.color+')':'var(--hairline)')+';" onclick="accTVerPedido_(\''+t.THREAD_ID+'\')" title="'+accTEsc_(t.ACCESORIO)+'">'+
+    '<b>'+accTHora_(x.d)+'</b> '+accTEsc_(t.CLIENTE)+
+    '<small>'+accTEsc_(modelo)+'</small><small>'+accTEsc_(t.ACCESORIO)+'</small>'+
+    (x.tent ? '<span class="acct-tag">a confirmar</span>' : colocado ? '<span class="acct-tag ok">colocado</span>' : '')+
+    ((t.ALERTAS||[]).some(function(a){ return a.nivel==='alta'; }) ? '<span class="acct-tag mal">revisar</span>' : '')+
+  '</div>';
+}
+
+// ---------------------------- lista de pedidos ----------------------------
+function accTPedidosBarraHTML_(){
+  var ops = [['activos','Activos (sin colocar)'],['SOLICITADO','Sin turno'],['PROPUESTO','Turno propuesto'],['CONFIRMADO','Turno confirmado'],
+             ['alertas','Con alertas'],['COLOCADO','Colocados'],['CANCELADO','Cancelados'],['todos','Todos']];
+  return '<div class="filter-bar" style="flex-wrap:wrap;gap:10px;margin-bottom:12px;">'+
+    '<select class="acct-select" onchange="accTUI.estado=this.value;accTUI.foco=null;accTRenderLista_()">'+
+      ops.map(function(o){ return '<option value="'+o[0]+'"'+(accTUI.estado===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+
+    '</select>'+
+    '<input type="text" class="acct-select" style="min-width:220px;flex:1;max-width:360px;" placeholder="Cliente, VIN, modelo o accesorio…" value="'+accTEsc_(accTUI.q)+'" oninput="accTUI.q=this.value;debounce_(\'acct\', accTRenderLista_, 150)">'+
+  '</div><div id="accTLista"></div>';
+}
+function accTRenderLista_(){
+  var cont = document.getElementById('accTLista'); if(!cont) return;
+  var q = String(accTUI.q||'').toLowerCase().trim();
+  var est = accTUI.estado;
+  var RANGO = {SOLICITADO:1, PROPUESTO:0, CONFIRMADO:2, COLOCADO:3, CANCELADO:4};
+  var lista = (ACCT_DATA||[]).filter(accTVisible_).filter(function(t){
+    if(est==='activos' && (t.ESTADO==='COLOCADO' || t.ESTADO==='CANCELADO')) return false;
+    if(est==='alertas' && !(t.ALERTAS||[]).length) return false;
+    if(ACCT_ESTADOS[est] && t.ESTADO!==est) return false;
+    if(q){
+      var e = t.ENTREGA || {};
+      var txt = [t.CLIENTE, t.VIN, t.UNIDAD, t.ACCESORIO, e.chasis, e.modelo, e.cliente].join(' ').toLowerCase();
+      if(txt.indexOf(q)===-1) return false;
+    }
+    return true;
+  }).sort(function(a,b){
+    var aa = (a.ALERTAS||[]).some(function(x){ return x.nivel==='alta'; }) ? 0 : 1;
+    var ab = (b.ALERTAS||[]).some(function(x){ return x.nivel==='alta'; }) ? 0 : 1;
+    if(aa!==ab) return aa-ab;
+    if(RANGO[a.ESTADO]!==RANGO[b.ESTADO]) return RANGO[a.ESTADO]-RANGO[b.ESTADO];
+    var fa = a.TURNO || a.FECHA_SOLICITUD || '', fb = b.TURNO || b.FECHA_SOLICITUD || '';
+    return String(fa).localeCompare(String(fb));
+  });
+  if(!lista.length){
+    cont.innerHTML = '<div class="acct-vacio">'+(ACCT_DATA.length ? 'No hay pedidos con este filtro.' : 'Todavía no llegó ningún mail "VENTA DE ACCESORIOS" al Gmail del Planning.')+'</div>';
+    return;
+  }
+  cont.innerHTML = lista.map(accTCardHTML_).join('');
+}
+
+function accTCardHTML_(t){
+  var b = accTBrand_(t), e = t.ENTREGA, st = ACCT_ESTADOS[t.ESTADO] || ACCT_ESTADOS.SOLICITADO;
+  var puede = accTPuedeEditar_();
+  var pedido = t.FECHA_SOLICITUD ? new Date(t.FECHA_SOLICITUD) : null;
+  var h = '<div class="acct-card'+(accTUI.foco===t.THREAD_ID?' foco':'')+'" id="acct-'+t.THREAD_ID+'" style="border-left-color:'+(b?'var('+b.color+')':'var(--hairline)')+';">'+
+    '<div class="acct-card-top"><div>'+(b?'<b style="color:var('+b.color+');">'+b.label+'</b> · ':'')+'<b>'+accTEsc_(t.CLIENTE)+'</b>'+(t.NRO_CLIENTE?' <span class="acct-vin">('+accTEsc_(t.NRO_CLIENTE)+')</span>':'')+' · <span class="acct-vin">'+accTEsc_((e && e.chasis) || t.VIN)+'</span></div>'+
+    '<span class="acct-badge" style="color:'+st.color+';background:'+st.soft+';"><span class="material-symbols-outlined">'+st.icon+'</span>'+st.label+'</span></div>'+
+    '<div class="acct-linea">'+accTEsc_(t.UNIDAD)+' · <b style="color:var(--text);">'+accTEsc_(t.ACCESORIO)+'</b>'+(t.COSTO?' · '+accTEsc_(t.COSTO):'')+(t.FORMA_PAGO?' · '+accTEsc_(t.FORMA_PAGO):'')+'</div>'+
+    '<div class="acct-linea faint">'+(pedido?'Pedido el '+accTP2_(pedido.getDate())+'/'+accTP2_(pedido.getMonth()+1)+' '+accTHora_(pedido)+(t.SOLICITADO_POR?' por '+accTEsc_(t.SOLICITADO_POR):''):'')+' · '+
+      (e ? (e.entregada ? 'Unidad ya entregada' : 'Entrega '+accTEsc_(e.fecha)+(e.hora?' '+accTEsc_(e.hora):''))+(e.sucursal?' · '+accTEsc_(e.sucursal):'') : 'No está cargada en el Planning'+(t.ENTREGA_ESTIMADA?' (mail: '+accTEsc_(t.ENTREGA_ESTIMADA)+')':''))+
+    '</div>'+
+    accTTurnoHTML_(t, puede)+
+    (t.OBSERVACIONES ? '<div class="acct-linea faint">Obs.: '+accTEsc_(t.OBSERVACIONES)+'</div>' : '')+
+    (t.ALERTAS||[]).map(function(a){ return '<div class="acct-alerta" style="color:'+(a.nivel==='alta'?'var(--danger)':'var(--warn)')+';"><span class="material-symbols-outlined" style="font-size:15px;">warning</span>'+accTEsc_(a.texto)+'</div>'; }).join('')+
+    '<div class="acct-acciones">'+accTAccionesHTML_(t, puede)+
+      (e ? '<button type="button" class="acct-btn" onclick="openDetail(\''+e.marca+'\',\''+e.id+'\')"><span class="material-symbols-outlined">open_in_new</span>Abrir entrega</button>' : '')+
+      (t.LINK ? '<a class="acct-btn" href="'+accTEsc_(t.LINK)+'" target="_blank" rel="noopener" title="Abre el hilo en el Gmail del Planning (solo si tenés esa cuenta abierta)"><span class="material-symbols-outlined">mail</span>Ver mail</a>' : '')+
+    '</div>'+
+  '</div>';
+  return h;
+}
+
+function accTTurnoHTML_(t, puede){
+  if(t.TURNO){
+    var d = new Date(t.TURNO);
+    return '<div class="acct-turno"><span class="material-symbols-outlined">event</span>Turno: <b>'+accTFecha_(d)+'</b><small>'+(t.ORIGEN_TURNO==='mail'?'tomado del mail':'cargado en el Planning')+'</small></div>';
+  }
+  var props = accTPropuestas_(t);
+  if(t.ESTADO==='PROPUESTO' && props.length){
+    return '<div class="acct-turno"><span class="material-symbols-outlined">event_upcoming</span>Postventa propuso: '+
+      props.map(function(d){
+        return puede ? '<button type="button" class="acct-prop" onclick="accTConfirmar_(\''+t.THREAD_ID+'\',\''+accTInputLocal_(d)+'\')" title="Confirmar este horario">'+accTFecha_(d)+'</button>'
+                     : '<b>'+accTFecha_(d)+'</b>';
+      }).join(' <span style="color:var(--text-faint);">o</span> ')+
+      (puede ? '<small>tocá el que quedó confirmado</small>' : '')+'</div>';
+  }
+  return '';
+}
+
+function accTAccionesHTML_(t, puede){
+  if(!puede || t.ESTADO==='CANCELADO') return '';
+  var h = '';
+  if(t.ESTADO!=='COLOCADO'){
+    var sug = t.TURNO ? new Date(t.TURNO) : (accTPropuestas_(t)[0] || null);
+    h += '<details class="acct-otra"><summary class="acct-btn"><span class="material-symbols-outlined">edit_calendar</span>'+(t.TURNO?'Cambiar turno':'Cargar turno')+'</summary>'+
+      '<input type="datetime-local" value="'+(sug?accTInputLocal_(sug):'')+'">'+
+      '<button type="button" class="acct-btn primario" onclick="accTConfirmar_(\''+t.THREAD_ID+'\', this.parentElement.querySelector(\'input\').value)">Guardar</button></details>';
+    h += '<button type="button" class="acct-btn primario" onclick="accTEstado_(\''+t.THREAD_ID+'\',\'COLOCADO\')"><span class="material-symbols-outlined">task_alt</span>Colocado</button>';
+    h += '<button type="button" class="acct-btn peligro" onclick="accTEstado_(\''+t.THREAD_ID+'\',\'CANCELADO\')"><span class="material-symbols-outlined">block</span>Cancelar pedido</button>';
+  } else {
+    h += '<button type="button" class="acct-btn" onclick="accTEstado_(\''+t.THREAD_ID+'\',\'SOLICITADO\')"><span class="material-symbols-outlined">undo</span>Deshacer colocado</button>';
+  }
+  return h;
+}
+
+// ---------------------------- acciones ----------------------------
+function accTConfirmar_(tid, valorLocal){
+  if(!accTPuedeEditar_()){ showToast('Tenés acceso de solo lectura a Accesorios.'); return; }
+  var t = accTBuscar_(tid); if(!t) return;
+  var d = accTParseLocal_(valorLocal);
+  if(!d){ showToast('Elegí la fecha y la hora del turno.'); return; }
+  var antes = JSON.parse(JSON.stringify(t));
+  t.ESTADO = 'CONFIRMADO'; t.TURNO = d.toISOString(); t.ORIGEN_TURNO = 'manual'; t.FECHAS_PROPUESTAS = '';
+  t.ALERTAS = (t.ALERTAS||[]).filter(function(a){ return /Planning|posterior/.test(a.texto); });
+  accTRefrescar_();
+  gasPost('accConfirmarTurno', {threadId:tid, fecha:valorLocal, usuario:usuarioActual()}).then(function(res){
+    if(!res || !res.ok){ Object.assign(t, antes); accTRefrescar_(); showToast((res && res.error) || 'No se pudo guardar el turno'); return; }
+    showToast('Turno confirmado: '+accTFecha_(d));
+    accTHistorialLocal_(t, '✅ Turno de colocación de accesorios confirmado ('+(usuarioActual()||'Planning')+'): '+accTFecha_(d).toLowerCase());
+    accTCargar_(true).then(accTRefrescar_).catch(function(){});
+  }).catch(function(){ Object.assign(t, antes); accTRefrescar_(); showToast('No se pudo guardar. Revisá la conexión.'); });
+}
+
+function accTEstado_(tid, estado){
+  if(!accTPuedeEditar_()){ showToast('Tenés acceso de solo lectura a Accesorios.'); return; }
+  var t = accTBuscar_(tid); if(!t) return;
+  if(estado==='CANCELADO' && !confirm('¿Cancelar el pedido de accesorio de '+t.CLIENTE+'? Queda registrado en el historial.')) return;
+  var antes = JSON.parse(JSON.stringify(t));
+  t.ESTADO = estado; t.ORIGEN_TURNO = 'manual';
+  if(estado==='SOLICITADO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; }
+  if(estado!=='SOLICITADO') t.ALERTAS = [];
+  accTRefrescar_();
+  gasPost('accCambiarEstado', {threadId:tid, estado:estado, usuario:usuarioActual()}).then(function(res){
+    if(!res || !res.ok){ Object.assign(t, antes); accTRefrescar_(); showToast((res && res.error) || 'No se pudo guardar'); return; }
+    var txt = {COLOCADO:'🔧 Accesorio colocado', CANCELADO:'⛔ Pedido de accesorio cancelado', SOLICITADO:'✉️ Turno de accesorios anulado, vuelve a coordinarse'}[estado];
+    showToast(txt.replace(/^\S+\s/, ''));
+    accTHistorialLocal_(t, txt+' ('+(usuarioActual()||'Planning')+')');
+    accTCargar_(true).then(accTRefrescar_).catch(function(){});
+  }).catch(function(){ Object.assign(t, antes); accTRefrescar_(); showToast('No se pudo guardar. Revisá la conexión.'); });
+}
+
+function accTSincronizar_(){
+  var btn = document.getElementById('accTBtnSync');
+  if(btn){ btn.disabled = true; btn.innerHTML = '<span class="material-symbols-outlined">sync</span>Leyendo mails…'; }
+  gasPost('accSincronizar', {}).then(function(res){
+    if(!res || !res.ok){ showToast((res && res.error) || 'No se pudieron leer los mails'); }
+    else showToast(res.mailsNuevos ? res.mailsNuevos+' mail'+(res.mailsNuevos>1?'s':'')+' nuevo'+(res.mailsNuevos>1?'s':'') : 'No hay mails nuevos');
+    return accTCargar_(true).then(accTRefrescar_);
+  }).catch(function(){ showToast('No se pudieron leer los mails. Revisá la conexión.'); accTRender_(); });
+}
+
+// El backend ya escribió el movimiento en el historial de la entrega;
+// esto lo muestra al toque sin esperar a recargar todo.
+function accTHistorialLocal_(t, texto){
+  if(!t.ENTREGA || typeof ENTREGAS==='undefined') return;
+  var r = ENTREGAS.find(function(x){ return x.marca===t.ENTREGA.marca && String(x.id)===String(t.ENTREGA.id); });
+  if(!r) return;
+  (r.historial = r.historial || []).push({fecha: fechaHoraAhora_(), texto: texto});
+  if(detailId===r.id && detailMarca===r.marca) renderHistorialUI(r);
+}
+
+function accTRefrescar_(){
+  if(currentAppView==='accesorios') accTRender_();
+  if(detailId && detailMarca && typeof ENTREGAS!=='undefined'){
+    var r = ENTREGAS.find(function(x){ return x.marca===detailMarca && x.id===detailId; });
+    if(r) accTRenderDrawer_(r, true);
+  }
+}
+
+// ---------------------------- detalle de la entrega ----------------------------
+function accTRenderDrawer_(r, sinCargar){
+  var box = document.getElementById('dAccTurno'); if(!box) return;
+  var pintar = function(){
+    if(detailId!==r.id || detailMarca!==r.marca) return;
+    var ts = (ACCT_DATA||[]).filter(function(t){ return t.ENTREGA && t.ENTREGA.marca===r.marca && String(t.ENTREGA.id)===String(r.id); });
+    if(!ts.length){ box.innerHTML = ''; return; }
+    var puede = accTPuedeEditar_();
+    box.innerHTML = ts.map(function(t){
+      var st = ACCT_ESTADOS[t.ESTADO] || ACCT_ESTADOS.SOLICITADO;
+      return '<div class="acct-mini">'+
+        '<div class="acct-card-top"><div style="font-size:11.5px;"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:-3px;color:var(--text-faint);">mail</span> Pedido por mail: <b>'+accTEsc_(t.ACCESORIO)+'</b>'+(t.COSTO?' · '+accTEsc_(t.COSTO):'')+'</div>'+
+        '<span class="acct-badge" style="color:'+st.color+';background:'+st.soft+';"><span class="material-symbols-outlined">'+st.icon+'</span>'+st.label+'</span></div>'+
+        accTTurnoHTML_(t, puede)+
+        (t.ALERTAS||[]).filter(function(a){ return !/Planning/.test(a.texto); }).map(function(a){ return '<div class="acct-alerta" style="color:'+(a.nivel==='alta'?'var(--danger)':'var(--warn)')+';"><span class="material-symbols-outlined" style="font-size:15px;">warning</span>'+accTEsc_(a.texto)+'</div>'; }).join('')+
+        '<div class="acct-acciones">'+accTAccionesHTML_(t, puede)+'</div>'+
+      '</div>';
+    }).join('');
+  };
+  if(ACCT_DATA) pintar();
+  if(!sinCargar) accTCargar_().then(pintar).catch(function(){});
 }
 
 function renderNotificaciones(){
@@ -14492,6 +14903,7 @@ function guardarAccObs_(v){
 function renderAlertaAccesoriosCoord_(r){
   var cb=document.getElementById('dAccCoordinando'); if(cb) cb.checked=!!r.accesoriosCoordinando;
   var ob=document.getElementById('dAccObs'); if(ob && document.activeElement!==ob) ob.value=r.accesoriosObs||'';
+  try{ accTRenderDrawer_(r); }catch(e){}
   var al=document.getElementById('dAccCoordAlerta'); if(!al) return;
   al.style.display = r.accesoriosCoordinando && !r.entregada ? 'flex' : 'none';
   al.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px;">build</span>Accesorios: todavía se están coordinando';
@@ -16805,7 +17217,7 @@ function mostrarSubmenu_(grupo){
 
 function irALogistica(){
   var abierto = document.getElementById('submenuLogistica').style.display==='flex';
-  var enLogistica = ['traslados','faltantes','preparacion','auditoria'].indexOf(currentAppView)>-1;
+  var enLogistica = ['traslados','faltantes','accesorios','preparacion','auditoria'].indexOf(currentAppView)>-1;
   if(abierto && enLogistica){
     // Ya estabas en Logística con el submenú abierto: un segundo click lo cierra y vuelve al dashboard.
     document.getElementById('submenuLogistica').style.display='none';
@@ -22525,7 +22937,7 @@ function syncBarraAccionFicha_(r){
 // ---- Barra de abajo (celular): un 4º botón con lo que más usa cada uno ----
 var ATAJOS_BARRA_ = {
   auditoria:['Preparación','fact_check'], traslados:['Traslados','local_shipping'], notificaciones:['Bandeja','inbox'],
-  historialcoms:['Mensajes','forum'], casos:['Casos','report'], faltantes:['Faltantes','pending_actions'], maestro:['Panel','tune']
+  historialcoms:['Mensajes','forum'], casos:['Casos','report'], faltantes:['Faltantes','pending_actions'], accesorios:['Accesorios','build'], maestro:['Panel','tune']
 };
 function atajoBarraElegido_(){
   var usos = {}; try{ usos = JSON.parse(localStorage.getItem('usoVistas_v1') || '{}'); }catch(e){}
@@ -22533,7 +22945,7 @@ function atajoBarraElegido_(){
   var porRol = {logistica:'auditoria', calidad:'notificaciones', administrativo:'historialcoms', admin:'maestro', gerencia:'maestro'};
   var mejor = null, max = 2; // hace falta haberla abierto al menos 3 veces para que reemplace a la del rol
   Object.keys(usos).forEach(function(v){ if(ATAJOS_BARRA_[v] && usos[v] > max){ max = usos[v]; mejor = v; } });
-  var ids = {notificaciones:'navNotificaciones', casos:'navCasos', maestro:'navMaestro', auditoria:'subLogisticaPreparacion', traslados:'subLogisticaTraslado', faltantes:'subLogisticaFaltantes', historialcoms:'subCalidadHistorialComs'};
+  var ids = {notificaciones:'navNotificaciones', casos:'navCasos', maestro:'navMaestro', auditoria:'subLogisticaPreparacion', traslados:'subLogisticaTraslado', faltantes:'subLogisticaFaltantes', accesorios:'subLogisticaAccesorios', historialcoms:'subCalidadHistorialComs'};
   function permitido(v){
     var el = document.getElementById(ids[v]); if(!el) return false;
     for(var a = el; a && a.id !== 'sidebarEl'; a = a.parentElement){
