@@ -737,6 +737,10 @@
   .acct-chip .acct-ent{display:flex;align-items:center;gap:3px;margin-top:4px;padding-top:4px;border-top:1px solid var(--hairline);font-size:10.5px;font-weight:700;color:var(--text-dim);}
   .acct-chip .acct-ent .material-symbols-outlined{font-size:13px;}
   .acct-chip .acct-ent.mal{color:var(--danger);}
+  .tv-acc{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:clamp(12px,1.05vw,17px);font-weight:700;line-height:1.25;}
+  .tv-acc .material-symbols-outlined{font-size:1.15em;}
+  .tv-prox-acc{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:11px;font-weight:700;color:var(--invertido);}
+  .tv-prox-acc .material-symbols-outlined{font-size:13px;}
   .acct-mini{border:1px solid var(--hairline);border-radius:9px;padding:9px 11px;margin-bottom:8px;background:var(--panel-2);}
   @media (max-width:900px){ .acct-grid{grid-template-columns:1fr;} .acct-dia{min-height:0;} .acct-leyenda{margin-left:0;} }
   .seg-btn{border:none;background:var(--panel-2);color:var(--text-faint);font-size:10.5px;font-weight:600;padding:6px 10px;cursor:pointer;border-right:1px solid var(--hairline);white-space:nowrap;}
@@ -6589,7 +6593,7 @@ function tvMaestroHtml_(r,b,d,fechaTxt,hoyTxt,frases){
       '<svg class="tvm-subr" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 80 3, 200 2, 296 8" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'+
       '<div class="tvm-cliente">'+(fam ? 'Familia '+cfgEsc_(tituloCaso_(fam)) : cfgEsc_(tituloCaso_(r.cliente)))+'<button class="tvm-fam" onclick="tvFamiliaEditar_()" title="Poner Familia + apellido"><span class="material-symbols-outlined">family_restroom</span></button></div>'+
       '<div class="tvm-auto">Tu <b>'+cfgEsc_(b.label)+'</b> '+cfgEsc_(r.modelo||'')+(r.chasis ? (tvOcultarVin_() ? '' : ' <span class="tvm-vin">| VIN '+cfgEsc_(r.chasis)+'</span>')+' <button class="tvm-ojo" onclick="toggleTvVin_()" title="'+(tvOcultarVin_()?'Mostrar VIN':'Ocultar VIN')+'"><span class="material-symbols-outlined">'+(tvOcultarVin_()?'visibility':'visibility_off')+'</span></button>' : '')+'</div>'+
-      '<div class="tvm-cards">'+dato('calendar_month','Entrega',hoyTxt)+dato('location_on','Sucursal', r.sucursal&&r.sucursal!=='default'?r.sucursal:'—')+dato('person','Asesor', r.vendedor?tituloCaso_(r.vendedor):'—')+dato('groups','Acompañante', r.administrativo?tituloCaso_(r.administrativo):'—')+(r.color?dato('palette','Color',tituloCaso_(r.color)):'')+'</div>'+
+      '<div class="tvm-cards">'+dato('calendar_month','Entrega',hoyTxt)+dato('location_on','Sucursal', r.sucursal&&r.sucursal!=='default'?r.sucursal:'—')+dato('person','Asesor', r.vendedor?tituloCaso_(r.vendedor):'—')+dato('groups','Acompañante', r.administrativo?tituloCaso_(r.administrativo):'—')+(r.color?dato('palette','Color',tituloCaso_(r.color)):'')+(function(){ var a = typeof accTTvDatoCliente_==='function' ? accTTvDatoCliente_(r) : null; return a ? dato(a.ic, a.lbl, a.val).replace('class="tvm-card"','class="tvm-card" style="grid-column:1/-1"') : ''; })()+'</div>'+
     '</div>'+
     '<div class="tvm-pie"><svg class="tvm-pie-ic" viewBox="0 0 40 40" aria-hidden="true">'+(nav?'<path d="M20 3 L30 17 H25 L34 29 H6 L15 17 H10Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="29" width="4" height="6" fill="currentColor"/>':'<path d="M6 26 L10 17 Q12 13 17 13 H25 Q29 13 31 17 L35 26 V31 H6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="31" r="3" fill="currentColor"/><circle cx="28" cy="31" r="3" fill="currentColor"/>')+'</svg>'+
       '<div class="tvm-frase"><span class="tvm-frase-txt" id="tvFraseTxt">'+cfgEsc_(frases[tvFraseIdx]).replace(/\n/g,'<br>')+'</span></div>'+
@@ -6650,6 +6654,7 @@ function tvRenderSingleCard(){
           dato('person','Asesor', r.vendedor?tituloCaso_(r.vendedor):'—')+
           dato('assignment','Administrativo', r.administrativo?tituloCaso_(r.administrativo):'—')+
           (r.color ? dato('palette','Color', tituloCaso_(r.color)) : '')+
+          (function(){ var a = typeof accTTvDatoCliente_==='function' ? accTTvDatoCliente_(r) : null; return a ? dato(a.ic, a.lbl, a.val) : ''; })()+
         '</div>'+
       '</div>'+
       (escena ? '<div class="tv3-masc tv3-masc-foto"></div>' : '<div class="tv3-masc'+(masc?'':' sin-masc')+'">'+
@@ -6673,6 +6678,7 @@ function renderModoTV(){
   var proxList = document.getElementById('tvProximasList');
   if(!hoyList) return; // la vista no está montada
 
+  if(typeof accTCargarParaTv_==='function') accTCargarParaTv_();
   var rows = pendientesTv_();
   if(tvFiltroMarca) rows = rows.filter(function(r){ return r.marca===tvFiltroMarca; });
   if(tvFiltroSucursal) rows = rows.filter(function(r){ return r.sucursal===tvFiltroSucursal; });
@@ -6693,7 +6699,8 @@ function renderModoTV(){
         return '<div class="tv-hoy-card '+(r.entregada?'tv-entregada':'')+'">'+
           '<div class="tv-hora">'+r.hora+'</div>'+
           '<div class="tv-info"><div class="tv-cliente">'+r.cliente+'</div>'+
-          '<div class="tv-veh">'+(b?b.label:r.marca)+' · '+r.modelo+' · '+r.dominio+(r.sucursal&&r.sucursal!=='default'?' · '+r.sucursal:'')+'</div></div>'+
+          '<div class="tv-veh">'+(b?b.label:r.marca)+' · '+r.modelo+' · '+r.dominio+(r.sucursal&&r.sucursal!=='default'?' · '+r.sucursal:'')+'</div>'+
+          (typeof accTTvLinea_==='function' ? accTTvLinea_(r) : '')+'</div>'+
           '<div class="tv-estado '+(r.entregada?'ok':'pend')+'">'+(r.entregada?'✓ Entregada':'Pendiente')+'</div>'+
         '</div>';
       }).join('');
@@ -6702,7 +6709,7 @@ function renderModoTV(){
   proxList.innerHTML = proximas.length===0
     ? '<div class="tv-vacio" style="padding:16px;font-size:13px;">Sin más entregas cargadas.</div>'
     : proximas.map(function(r){
-        return '<div class="tv-prox-card"><span class="tv-prox-fecha">'+r.fecha+' · '+r.hora+'</span><span class="tv-prox-cli">'+r.cliente+'</span></div>';
+        return '<div class="tv-prox-card"><span class="tv-prox-fecha">'+r.fecha+' · '+r.hora+'</span><span class="tv-prox-cli">'+r.cliente+'</span>'+(typeof accTTvMini_==='function' ? accTTvMini_(r) : '')+'</div>';
       }).join('');
 }
 // Todas las entregas pendientes de todas las marcas y sucursales (el modo TV no filtra por pestaña).
@@ -10036,6 +10043,48 @@ function accTRenderHeadAlerta_(r, ts){
   el.style.color = col[0]; el.style.borderColor = col[0]; el.style.background = col[1];
   el.innerHTML = filas.join('');
 }
+// ---------------------------- TV Entregas ----------------------------
+// Pedidos de accesorios activos de una entrega (para la TV).
+function accTDeEntrega_(r){
+  return (ACCT_DATA||[]).filter(function(t){ return t.ESTADO!=='CANCELADO' && t.ENTREGA && t.ENTREGA.marca===r.marca && String(t.ENTREGA.id)===String(r.id); });
+}
+function accTFechaTv_(d){ return ACCT_DIAS_[d.getDay()]+' '+accTP2_(d.getDate())+'/'+accTP2_(d.getMonth()+1)+' – '+accTHora_(d)+' hs'; }
+// Línea para la Vista lista (equipo): estado del accesorio con color.
+function accTTvLinea_(r){
+  var ts = accTDeEntrega_(r); if(!ts.length) return '';
+  return ts.map(function(t){
+    var turno = t.TURNO ? new Date(t.TURNO) : null, col, txt;
+    if(t.ESTADO==='COLOCADO'){ col='var(--ok)'; txt='Accesorio colocado ✓'; }
+    else if(t.ESTADO==='CONFIRMADO' && turno){ var tarde = accTTurnoTarde_(t, turno); col = tarde ? 'var(--danger)' : 'var(--invertido)'; txt = 'Accesorio en Postventa · '+accTFecha_(turno)+(tarde ? ' (después de la entrega)' : ''); }
+    else if(t.ESTADO==='PROPUESTO'){ col='var(--warn)'; txt='Accesorio: turno propuesto, falta confirmar'; }
+    else if(t.ESTADO==='ESPERA_REPUESTO'){ col='var(--warn)'; txt='Accesorio: esperando repuesto'; }
+    else if(t.ESTADO==='REPUESTO_RECIBIDO'){ col='var(--warn)'; txt='Accesorio: llegó, falta turno en Postventa'; }
+    else { col='var(--warn)'; txt='Accesorio: falta turno de Postventa'; }
+    return '<div class="tv-acc" style="color:'+col+';"><span class="material-symbols-outlined">build</span>'+accTEsc_(txt)+'</div>';
+  }).join('');
+}
+// Marca corta para "Próximas".
+function accTTvMini_(r){
+  var ts = accTDeEntrega_(r).filter(function(t){ return t.ESTADO!=='COLOCADO'; }); if(!ts.length) return '';
+  var t = ts[0], turno = t.TURNO ? new Date(t.TURNO) : null;
+  var ok = t.ESTADO==='CONFIRMADO' && turno;
+  return '<span class="tv-prox-acc" style="color:'+(ok?'var(--invertido)':'var(--warn)')+';"><span class="material-symbols-outlined">build</span>'+(ok ? 'Acc. '+accTP2_(turno.getDate())+'/'+accTP2_(turno.getMonth()+1)+' '+accTHora_(turno) : 'Acc. sin turno')+'</span>';
+}
+// Dato para la Vista individual (la ve el cliente): solo turno confirmado a futuro o colocado.
+function accTTvDatoCliente_(r){
+  var ts = accTDeEntrega_(r), ahora = new Date();
+  var conf = ts.filter(function(t){ return t.ESTADO==='CONFIRMADO' && t.TURNO && new Date(t.TURNO) > ahora; })
+               .sort(function(a,b){ return new Date(a.TURNO) - new Date(b.TURNO); })[0];
+  if(conf) return {ic:'build', lbl:'Colocación de accesorios', val: accTFechaTv_(new Date(conf.TURNO))};
+  if(ts.length && ts.every(function(t){ return t.ESTADO==='COLOCADO'; })) return {ic:'build', lbl:'Accesorios', val:'Colocados ✓'};
+  return null;
+}
+// La TV carga los turnos una vez y se vuelve a pintar cuando llegan datos nuevos.
+function accTCargarParaTv_(){
+  var antes = ACCT_CARGADO_EN;
+  accTCargar_().then(function(){ if(ACCT_CARGADO_EN!==antes && typeof renderModoTV==='function') renderModoTV(); }).catch(function(){});
+}
+
 function accTEventosEntrega_(r){
   var out = [];
   (ACCT_DATA||[]).forEach(function(t){
