@@ -9605,6 +9605,7 @@ var ACCT_DATA = null, ACCT_CARGADO_EN = 0, ACCT_CARGANDO = null;
 var accTUI = {tab:'calendario', semana:null, estado:'activos', q:'', foco:null};
 var ACCT_ESTADOS = {
   SOLICITADO:{label:'Sin turno', color:'var(--pending)', soft:'var(--pending-soft)', icon:'mail'},
+  ESPERA_REPUESTO:{label:'Esperando repuesto', color:'var(--caso)', soft:'var(--caso-soft)', icon:'inventory_2'},
   PROPUESTO:{label:'Turno propuesto', color:'var(--warn)', soft:'var(--warn-soft)', icon:'event_upcoming'},
   CONFIRMADO:{label:'Turno confirmado', color:'var(--invertido)', soft:'var(--invertido-soft)', icon:'event_available'},
   COLOCADO:{label:'Colocado', color:'var(--ok)', soft:'var(--ok-soft)', icon:'task_alt'},
@@ -9665,9 +9666,10 @@ function accTRender_(){
   var c = document.getElementById('accTCont'); if(!c || !ACCT_DATA) return;
   var lista = ACCT_DATA.filter(accTVisible_);
   var ini = accTInicioSemana_(new Date()), fin = new Date(ini); fin.setDate(fin.getDate()+7);
-  var k = {sin:0, prop:0, semana:0, alertas:0};
+  var k = {sin:0, rep:0, prop:0, semana:0, alertas:0};
   lista.forEach(function(t){
     if(t.ESTADO==='SOLICITADO') k.sin++;
+    if(t.ESTADO==='ESPERA_REPUESTO') k.rep++;
     if(t.ESTADO==='PROPUESTO') k.prop++;
     if(t.ESTADO==='CONFIRMADO' && t.TURNO){ var d = new Date(t.TURNO); if(d>=ini && d<fin) k.semana++; }
     if((t.ALERTAS||[]).length) k.alertas++;
@@ -9677,6 +9679,7 @@ function accTRender_(){
   }
   var h = '<div class="acct-kpis">'+
     kpi(k.sin, 'Sin respuesta de Postventa', 'var(--text)', "accTIrPedidos_('SOLICITADO')")+
+    kpi(k.rep, 'Esperando repuesto', 'var(--caso)', "accTIrPedidos_('ESPERA_REPUESTO')")+
     kpi(k.prop, 'Turnos propuestos a confirmar', 'var(--warn)', "accTIrPedidos_('PROPUESTO')")+
     kpi(k.semana, 'Turnos confirmados esta semana', 'var(--invertido)', "accTUI.semana=null;accTSetTab_('calendario')")+
     kpi(k.alertas, 'Pedidos con alertas', k.alertas ? 'var(--danger)' : 'var(--ok)', "accTIrPedidos_('alertas')")+
@@ -9735,7 +9738,9 @@ function accTCalendarioHTML_(lista){
   });
   h += '</div>';
   var sinTurno = lista.filter(function(t){ return t.ESTADO==='SOLICITADO'; }).length;
+  var esperando = lista.filter(function(t){ return t.ESTADO==='ESPERA_REPUESTO'; }).length;
   if(sinTurno) h += '<div class="acct-pie">'+sinTurno+' pedido'+(sinTurno>1?'s':'')+' todavía sin turno de Postventa. <a href="javascript:void(0)" onclick="accTIrPedidos_(\'SOLICITADO\')">Ver pedidos</a></div>';
+  if(esperando) h += '<div class="acct-pie">'+esperando+' pedido'+(esperando>1?'s':'')+' esperando repuesto. <a href="javascript:void(0)" onclick="accTIrPedidos_(\'ESPERA_REPUESTO\')">Ver pedidos</a></div>';
   return h;
 }
 function accTChipHTML_(x){
@@ -9752,7 +9757,7 @@ function accTChipHTML_(x){
 
 // ---------------------------- lista de pedidos ----------------------------
 function accTPedidosBarraHTML_(){
-  var ops = [['activos','Activos (sin colocar)'],['SOLICITADO','Sin turno'],['PROPUESTO','Turno propuesto'],['CONFIRMADO','Turno confirmado'],
+  var ops = [['activos','Activos (sin colocar)'],['SOLICITADO','Sin turno'],['ESPERA_REPUESTO','Esperando repuesto'],['PROPUESTO','Turno propuesto'],['CONFIRMADO','Turno confirmado'],
              ['alertas','Con alertas'],['COLOCADO','Colocados'],['CANCELADO','Cancelados'],['todos','Todos']];
   return '<div class="filter-bar" style="flex-wrap:wrap;gap:10px;margin-bottom:12px;">'+
     '<select class="acct-select" onchange="accTUI.estado=this.value;accTUI.foco=null;accTRenderLista_()">'+
@@ -9765,7 +9770,7 @@ function accTRenderLista_(){
   var cont = document.getElementById('accTLista'); if(!cont) return;
   var q = String(accTUI.q||'').toLowerCase().trim();
   var est = accTUI.estado;
-  var RANGO = {SOLICITADO:1, PROPUESTO:0, CONFIRMADO:2, COLOCADO:3, CANCELADO:4};
+  var RANGO = {PROPUESTO:0, SOLICITADO:1, ESPERA_REPUESTO:2, CONFIRMADO:3, COLOCADO:4, CANCELADO:5};
   var lista = (ACCT_DATA||[]).filter(accTVisible_).filter(function(t){
     if(est==='activos' && (t.ESTADO==='COLOCADO' || t.ESTADO==='CANCELADO')) return false;
     if(est==='alertas' && !(t.ALERTAS||[]).length) return false;
@@ -9814,6 +9819,16 @@ function accTCardHTML_(t){
 }
 
 function accTTurnoHTML_(t, puede){
+  var obsPv = t.OBS_POSTVENTA ? '<div class="acct-linea faint">Postventa: '+accTEsc_(t.OBS_POSTVENTA)+'</div>' : '';
+  return accTTurnoBase_(t, puede) + obsPv;
+}
+function accTTurnoBase_(t, puede){
+  if(t.ESTADO==='ESPERA_REPUESTO'){
+    var ll = t.LLEGADA_REPUESTO ? new Date(t.LLEGADA_REPUESTO) : null;
+    return '<div class="acct-turno"><span class="material-symbols-outlined">inventory_2</span>Repuesto pedido · '+
+      (ll ? 'llegada estimada <b>'+ACCT_DIAS_[ll.getDay()]+' '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1)+'</b>' : 'sin fecha de llegada')+
+      '<small>cuando llegue, Postventa avisa el turno</small></div>';
+  }
   if(t.TURNO){
     var d = new Date(t.TURNO);
     return '<div class="acct-turno"><span class="material-symbols-outlined">event</span>Turno: <b>'+accTFecha_(d)+'</b><small>'+(t.ORIGEN_TURNO==='mail'?'tomado del mail':'cargado en el Planning')+'</small></div>';
