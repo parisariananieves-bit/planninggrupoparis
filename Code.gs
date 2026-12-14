@@ -130,7 +130,7 @@ else if(action==='eliminarItemCatalogoAccesorios') result = eliminarItemCatalogo
     else if(action==='eliminarItemChecklistPreparacionConfig') result = eliminarItemChecklistPreparacionConfig_(p.nombre);
     else if(action==='prepVincularEntrega') result = prepVincularEntrega_(p.id, p.entregaId, p.fecha, p.autor);
     else if(action==='accConfirmarTurno') result = accConfirmarTurno_(p.threadId, p.fecha, p.usuario);
-    else if(action==='accCambiarEstado') result = accCambiarEstado_(p.threadId, p.estado, p.usuario, p.nota);
+    else if(action==='accCambiarEstado') result = accCambiarEstado_(p.threadId, p.estado, p.usuario, p.nota, p.llegada);
     else if(action==='accSincronizar') result = accSincronizar();
     else result = {error:'acción desconocida: '+action};
   }catch(err){
@@ -4693,8 +4693,9 @@ function miEntregaOpinion_(t, score, comentario){
 // ============================================================
 
 var ACC_CFG = {
-  // Asuntos que se leen (el de Ventas y el de Reservas). Se pueden sumar más.
-  ASUNTOS: ['VENTA DE ACCESORIOS', 'RESERVA DE ACCESORIOS'],
+  // Se leen todos los mails con "accesorio" o "accesorios" en el asunto (venta, reserva, pedido…).
+  // Los que no traen un VIN/chasis se ignoran solos.
+  BUSQUEDA: 'subject:(accesorio OR accesorios)',
   DIAS_BUSQUEDA: 60,
   HOJA_TURNOS: 'Accesorios — Turnos',
   HOJA_MAILS: 'Accesorios — Mails',
@@ -4704,7 +4705,7 @@ var ACC_CFG = {
 
 var ACC_H_TUR = ['THREAD_ID','VIN','CLIENTE','NRO_CLIENTE','UNIDAD','ACCESORIO','COSTO','FORMA_PAGO',
   'ENTREGA_ESTIMADA','OBSERVACIONES','ESTADO','FECHA_ESTADO','FECHAS_PROPUESTAS','TURNO','ORIGEN_TURNO',
-  'FECHA_SOLICITUD','SOLICITADO_POR','LINK','LLEGADA_REPUESTO','OBS_POSTVENTA','OFERTA','TIPO_PEDIDO'];
+  'FECHA_SOLICITUD','SOLICITADO_POR','LINK','LLEGADA_REPUESTO','OBS_POSTVENTA','OFERTA','TIPO_PEDIDO','ULTIMA_RESPUESTA'];
 // THREAD_ID = clave del pedido (VIN + accesorio); MSG_ID = clave del mail (pedido + remitente + fecha)
 var ACC_H_EV = ['FECHA','VIN','CLIENTE','TIPO','DETALLE','REMITENTE','THREAD_ID','MSG_ID','LINK','PLANNING'];
 var ACC_RANGO = {SOLICITADO:1, ESPERA_REPUESTO:1, PROPUESTO:2, CONFIRMADO:3, COLOCADO:4};
@@ -4724,7 +4725,7 @@ function accSincronizar(){
     accLeer_(shE).forEach(function(e){ vistos[String(e.MSG_ID)] = true; });
     var nuevosEv = [];
 
-    var q = 'subject:('+ACC_CFG.ASUNTOS.map(function(a){ return '"'+a+'"'; }).join(' OR ')+') newer_than:'+ACC_CFG.DIAS_BUSQUEDA+'d';
+    var q = ACC_CFG.BUSQUEDA+' newer_than:'+ACC_CFG.DIAS_BUSQUEDA+'d';
     GmailApp.search(q, 0, 100).forEach(function(hilo){
       var link = hilo.getPermalink();
       // Todos los mails del hilo, incluidos los que vienen citados o reenviados
@@ -4733,18 +4734,14 @@ function accSincronizar(){
       hilo.getMessages().forEach(function(m){ segs = segs.concat(accSegmentos_(m)); });
       segs.sort(function(a,b){ return a.fecha - b.fecha; });
 
-      var formularios = segs.map(function(sg){ return accParsearSolicitud_(sg.texto); });
       var asuntoHilo = '';
       try{ asuntoHilo = hilo.getFirstMessageSubject() || ''; }catch(e){}
       var delAsunto = accParsearAsunto_(asuntoHilo);
-      if(delAsunto){
-        if(!formularios.some(function(f){ return f && f.VIN; })){
-          // Sin formulario en el cuerpo: el mail original (el más viejo) es el pedido, con los datos del asunto.
-          if(!segs.length) return;
-          formularios[0] = delAsunto;
-        } else {
-          formularios.forEach(function(f){ if(f && f.VIN) Object.keys(delAsunto).forEach(function(k){ if(!f[k]) f[k] = delAsunto[k]; }); });
-        }
+      var formularios = segs.map(function(sg){ return accParsearSolicitud_(sg.texto, delAsunto); });
+      if(delAsunto && !formularios.some(function(f){ return f && f.VIN; })){
+        // Sin pedido reconocible en el cuerpo: el mail original (el más viejo) es el pedido, con los datos del asunto.
+        if(!segs.length) return;
+        formularios[0] = Object.assign({CLAVE_ACC: delAsunto.ACCESORIO}, delAsunto);
       }
       var primero = formularios.filter(function(f){ return f && f.VIN; })[0];
       if(!primero) return;
@@ -4761,14 +4758,14 @@ function accSincronizar(){
                   SOLICITADO_POR:sg.remitente, FECHAS_PROPUESTAS:'', TURNO:'', ORIGEN_TURNO:''};
             porPedido[pk] = t0;
           }
-          Object.keys(base).forEach(function(k){ t0[k] = base[k]; });
+          Object.keys(base).forEach(function(k){ if(base[k]!=='' && base[k]!=null) t0[k] = base[k]; });
           t0.LINK = link;
           actual = t0;
         }
         var t = actual;
         // Mismo mail = mismo pedido + remitente + minuto + comienzo del texto (igual en el original y citado).
         var clave = t.THREAD_ID+'|'+accNormNombre_(sg.remitente)+'|'+Utilities.formatDate(sg.fecha, Session.getScriptTimeZone(), 'yyyyMMddHHmm')+
-          '|'+accNormNombre_(accResumen_(sg.texto)).slice(0, 30);
+          '|'+accNormNombre_(accResumen_(sg.texto, sg.remitente)).slice(0, 30);
         if(vistos[clave]) return;
         vistos[clave] = true;   // también evita duplicar el mismo mail citado en otro hilo
 
@@ -4787,7 +4784,7 @@ function accSincronizar(){
           t.ESTADO = resp.estado; t.FECHA_ESTADO = sg.fecha; t.ORIGEN_TURNO = 'mail';
         } else {
           var slots = accExtraerFechas_(sg.texto, sg.fecha);
-          var resumen = accResumen_(sg.texto);
+          var resumen = accResumen_(sg.texto, sg.remitente);
           var confirma = /\b(confirmad[oa]|confirmo|queda agendad[oa]|agendad[oa] para|turno asignado)\b/i.test(sg.texto);
           if(/pedido a f[aá]brica|pedir a f[aá]brica|pedido de repuesto|sin stock/i.test(sg.texto)) tipo = 'PEDIDO A FÁBRICA';
           else if(confirma && slots.length===1) tipo = 'TURNO CONFIRMADO';
@@ -4801,6 +4798,7 @@ function accSincronizar(){
             else if(tipo==='PEDIDO A FÁBRICA'){ accSubirEstado_(t, 'ESPERA_REPUESTO', sg.fecha); }
           }
         }
+        if(tipo!=='SOLICITUD' && (!(t.ULTIMA_RESPUESTA instanceof Date) || sg.fecha > t.ULTIMA_RESPUESTA)) t.ULTIMA_RESPUESTA = sg.fecha;
         nuevosEv.push([sg.fecha, t.VIN, t.CLIENTE, tipo, detalle, sg.remitente, t.THREAD_ID, clave, link, '']);
       });
     });
@@ -4826,7 +4824,7 @@ function accSincronizar(){
  *   abre un mensaje nuevo con su remitente y su fecha.
  */
 function accSegmentos_(m){
-  var lines = String(m.getPlainBody()||'').replace(/\r\n?/g, '\n').split('\n');
+  var lines = accLimpiarTexto_(String(m.getPlainBody()||'').replace(/\r\n?/g, '\n')).split('\n');
   var limpia = function(l){ return String(l||'').replace(/^[\s>]*/, '').replace(/\*/g, '').trim(); };
   var heads = [];
   for(var i=0;i<lines.length;i++){
@@ -4889,7 +4887,7 @@ function accParseFechaHeader_(s){
 /** Un pedido = VIN + accesorio (así un "accesorio adicional" del mismo auto es otro pedido,
     y el mismo pedido reenviado en hilos distintos no se duplica). */
 function accClavePedido_(datos){
-  var base = accNormVin_(datos.VIN).slice(-8)+'|'+accNormNombre_(datos.ACCESORIO);
+  var base = accNormVin_(datos.VIN).slice(-8)+'|'+accNormNombre_(datos.CLAVE_ACC || datos.ACCESORIO);
   var dig = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, base);
   return 'P'+dig.slice(0, 6).map(function(b){ return ((b+256)%256).toString(16).padStart(2,'0'); }).join('');
 }
@@ -5027,12 +5025,17 @@ function accConfirmarTurno_(threadId, fecha, usuario){
   });
 }
 
-function accCambiarEstado_(threadId, estado, usuario, nota){
+function accCambiarEstado_(threadId, estado, usuario, nota, llegada){
   var e = String(estado||'').toUpperCase();
-  if(['COLOCADO','CANCELADO','SOLICITADO'].indexOf(e)===-1) return {ok:false, error:'Estado inválido'};
+  if(['COLOCADO','CANCELADO','SOLICITADO','ESPERA_REPUESTO'].indexOf(e)===-1) return {ok:false, error:'Estado inválido'};
   return accActualizar_(threadId, usuario, function(t){
     t.ESTADO = e; t.FECHA_ESTADO = new Date(); t.ORIGEN_TURNO = 'manual';
     if(e==='SOLICITADO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; }
+    if(e==='ESPERA_REPUESTO'){
+      var ll = llegada ? accParseFecha_(String(llegada).length===10 ? llegada+'T00:00' : llegada) : null;
+      t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = ll || '';
+      return ['PEDIDO DE REPUESTO', (ll ? 'llegada estimada '+Utilities.formatDate(ll, Session.getScriptTimeZone(), 'dd/MM') : 'sin fecha de llegada')+(nota ? ' — '+nota : '')];
+    }
     return [e==='SOLICITADO' ? 'ANULADO' : e, nota || ''];
   });
 }
@@ -5063,8 +5066,12 @@ function accAlertas_(t, hit, hoy){
   if(t.ESTADO==='CANCELADO' || t.ESTADO==='COLOCADO') return a;
   var horas = function(d){ return d instanceof Date ? (hoy - d)/36e5 : 0; };
   if(!hit) a.push({nivel:'media', texto:'VIN no encontrado en el Planning'});
-  if(t.ESTADO==='SOLICITADO' && horas(t.FECHA_SOLICITUD) > ACC_CFG.HORAS_SIN_RESPUESTA)
-    a.push({nivel:'alta', texto:'Sin respuesta de Postventa hace más de '+ACC_CFG.HORAS_SIN_RESPUESTA+' h'});
+  if(t.ESTADO==='SOLICITADO'){
+    if(t.ULTIMA_RESPUESTA instanceof Date)
+      a.push({nivel:'media', texto:'Postventa respondió el '+Utilities.formatDate(t.ULTIMA_RESPUESTA, Session.getScriptTimeZone(), 'dd/MM')+' pero todavía no dio fecha de turno'});
+    else if(horas(t.FECHA_SOLICITUD) > ACC_CFG.HORAS_SIN_RESPUESTA)
+      a.push({nivel:'alta', texto:'Sin respuesta de Postventa hace más de '+ACC_CFG.HORAS_SIN_RESPUESTA+' h'});
+  }
   if(t.ESTADO==='ESPERA_REPUESTO'){
     if(t.LLEGADA_REPUESTO instanceof Date && t.LLEGADA_REPUESTO < new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()))
       a.push({nivel:'alta', texto:'El repuesto debía llegar el '+Utilities.formatDate(t.LLEGADA_REPUESTO, Session.getScriptTimeZone(), 'dd/MM')+' y todavía no hay turno'});
@@ -5134,49 +5141,120 @@ function accFechaEntrega_(fecha, hora){
 
 // ------------------------------------------------------------
 // PARSEO DE MAILS
+// Cada vendedor/administrativo escribe distinto, así que no se espera un
+// formato fijo: cada dato se reconoce por cómo se ve.
 // ------------------------------------------------------------
-function accParsearSolicitud_(txt){
-  txt = String(txt||'');
-  txt = txt.replace(/\*/g, '').replace(/^[ \t]*>+[ \t]?/gm, '');
-  if(!/^\s*(VIN|CHASIS)\s*:/im.test(txt) || !/^\s*ACCESORIOS?\s*:/im.test(txt)) return null;
-  var c = function(et){ var m = txt.match(new RegExp('^\\s*'+et+'\\s*:[ \\t]*(.*)$', 'im')); return m ? m[1].trim() : ''; };
-  var cli = c('CLIENTE');
-  var nro = cli.match(/\((\d+)\)/);
-  return {
-    TIPO_PEDIDO: /RESERVA DE ACCESORIOS/i.test(txt) ? 'Reserva' : 'Venta',
-    VIN: accNormVin_(c('VIN') || c('CHASIS')),
-    CLIENTE: cli.replace(/\(\d+\)/, '').replace(/\s+/g, ' ').trim(),
-    NRO_CLIENTE: nro ? nro[1] : (c('CTA') || c('CUENTA')).replace(/\D/g, ''),
-    OFERTA: c('OFERTA').replace(/\D/g, ''),
-    UNIDAD: c('UNIDAD'),
-    ACCESORIO: c('ACCESORIOS?'),
-    COSTO: c('COSTO'),
-    FORMA_PAGO: c('FORMA DE PAGO'),
-    ENTREGA_ESTIMADA: c('FECHA ESTIMADA DE ENTREGA'),
-    OBSERVACIONES: c('OBSERVACIONES')
-  };
+
+// Modelo de la unidad: motor/caja ("1.2T", "AT") o nombre de modelo conocido.
+var ACC_RE_MOTOR_ = /\b\d\.\d\s*T?\b|\b(AT|MT|CVT|AT6|MT5|4X4|4X2)\b/i;
+var ACC_RE_MODELO_ = /\b(TRACKER|ONIX|MONTANA|S-?10|SPIN|EQUINOX|CRUZE|CAMARO|SILVERADO|BLAZER|TAHOE|SAIL|JOY|PRISMA|COBALT|TRAILBLAZER|208|2008|3008|408|5008|PARTNER|EXPERT|BOXER|C3|C4|C5|BERLINGO|JUMPY|AIRCROSS|BASALT|HRV|WRV|CRV|ZRV|CITY|FIT|CIVIC|PILOT|ACCORD|GLORY|DASHING|X70|X50|JETOUR|K01|C35)\b/i;
+// Palabras típicas de accesorios
+var ACC_RE_ACCESORIO_ = /\+|PROMO|\bKIT\b|CHAP[OÓ]N|TUERCA|BARRA|CUBRE|COBERTOR|POLARIZ|ALARMA|PARLANTE|ESTRIB|ENGANCHE|BANDEJA|ALFOMBR|\bLUCES\b|FAROS?\b|LLANTA|LONA|PROTECTOR|PARAGOLPE|SENSOR|C[AÁ]MARA|MOLDUR|DEFLECT|PORTA|CARTER|BA[UÚ]L|\bRACK\b|SPOILER|ALER[OÓ]N|EXTENSOR|ANTIRROBO|GRABADO|TAPIZ|FUNDA|ACCESORIO/i;
+
+/** Saca lo que Gmail/Outlook meten en el texto: links, negritas, citas ">". */
+function accLimpiarTexto_(s){
+  return String(s||'')
+    .replace(/\[([^\]\n]*)\]\((?:https?|mailto):[^)\s]*\)/gi, '$1')   // [texto](url) → texto
+    .replace(/<(?:https?|mailto):[^>\s]*>/gi, '')                     // <url>
+    .replace(/\*/g, '')
+    .replace(/^[ \t]*>+[ \t]?/gm, '');
+}
+
+function accEsVin_(p){
+  p = String(p||'').trim().toUpperCase();
+  return (/^[A-HJ-NPR-Z0-9]{17}$/.test(p) || /^[A-Z0-9]{8}$/.test(p)) && /\d/.test(p) && /[A-Z]/.test(p);
 }
 
 /**
- * Datos desde el asunto, formato de Reservas:
- * "RESERVA DE ACCESORIOS- PROMO CHAPON Y TUERCAS + PARLANTES -JUAN CRISOSTOMO GOMEZ-TRACKER 1.2T LT AT- CHASIS 9BGEA76C0VB114232- CTA 67179-OFERTA 4305251"
- * Devuelve null si el asunto no trae el chasis.
+ * Pedido de accesorio dentro de un mail. Reconoce:
+ *  - formulario con etiquetas (CLIENTE: / VIN: / ACCESORIO: / COSTO: …), o
+ *  - lista de accesorios con precio ("PROMO CHAPON Y TUERCAS  $300.000") + VIN/CHASIS.
+ * "asunto" (opcional) son los datos sacados del asunto del hilo, para completar.
+ * Devuelve null si el texto no es un pedido (por ejemplo, la respuesta de Postventa).
+ */
+function accParsearSolicitud_(txt, asunto){
+  txt = accLimpiarTexto_(txt);
+  var c = function(et){ var m = txt.match(new RegExp('^\\s*'+et+'\\s*:[ \\t]*(.*)$', 'im')); return m ? m[1].trim() : ''; };
+  var vin = accNormVin_(c('VIN') || c('CHASIS') || c('N(?:RO\\.?|°|º)?\\s*(?:DE\\s+)?CHASIS'));
+  if(vin && !accEsVin_(vin.slice(-8))) vin = '';
+  var accEtiqueta = c('ACCESORIOS?');
+  var items = [];
+  if(!accEtiqueta){
+    txt.split('\n').forEach(function(l){
+      var m = l.trim().match(/^(.+?)[\s:.-]*\$\s*([\d.,]+)\s*$/);
+      if(!m) return;
+      var nombre = m[1].replace(/\(\s*c[oó]d(?:igo|\.)?[^)]*\)/ig, '').replace(/\s{2,}/g, ' ').replace(/[\s:.-]+$/, '').trim();
+      if(!nombre || /^(total|costo|precio|importe|se[nñ]a|saldo|pago|subtotal)\b/i.test(nombre)) return;
+      items.push(nombre);
+    });
+  }
+  var esPedido = !!accEtiqueta || items.length > 0 || /solicita[^\n]{0,40}accesorio|accesorios?\s+solicitad/i.test(txt);
+  if(!esPedido) return null;
+  if(!vin && !(asunto && asunto.VIN)) return null;
+
+  var cli = c('CLIENTE') || c('TITULAR');
+  var nro = cli.match(/\((\d+)\)/);
+  cli = cli.replace(/\(\d+\)/, '').replace(/\s+/g, ' ').trim();
+  var unidad = c('UNIDAD') || c('MODELO') || c('VEH[IÍ]CULO');
+  if(unidad && cli && accNormNombre_(unidad)===accNormNombre_(cli)) unidad = '';   // a veces ponen el cliente en UNIDAD
+  var total = (txt.match(/^\s*total\s*:?\s*\$?\s*([\d.,]+)/im) || [])[1];
+  var oferta = (txt.match(/OFERTA\s*(?:N[°º]?|NRO\.?)?\s*:?\s*(\d{5,})/i) || [])[1] || '';
+  var d = {
+    TIPO_PEDIDO: /RESERVA/i.test(txt) ? 'Reserva' : 'Venta',
+    VIN: vin,
+    CLIENTE: cli,
+    NRO_CLIENTE: nro ? nro[1] : (c('CTA') || c('CUENTA') || c('N(?:RO\\.?|°|º)?\\s*(?:DE\\s+)?CLIENTE')).replace(/\D/g, ''),
+    OFERTA: oferta,
+    UNIDAD: unidad,
+    ACCESORIO: accEtiqueta || items.join(' + '),
+    COSTO: c('COSTO') || c('PRECIO') || c('IMPORTE') || (total ? '$'+total : ''),
+    FORMA_PAGO: c('FORMA DE PAGO') || c('PAGO'),
+    ENTREGA_ESTIMADA: c('FECHA ESTIMADA DE ENTREGA') || c('FECHA DE ENTREGA') || c('ENTREGA'),
+    OBSERVACIONES: c('OBSERVACIONES?') || c('OBS\\.?')
+  };
+  if(asunto){
+    Object.keys(asunto).forEach(function(k){ if(!d[k]) d[k] = asunto[k]; });
+    if(asunto.TIPO_PEDIDO) d.TIPO_PEDIDO = asunto.TIPO_PEDIDO;
+  }
+  // Para identificar el pedido se usa el accesorio del asunto (igual en todos los mails del hilo).
+  d.CLAVE_ACC = (asunto && asunto.ACCESORIO) || d.ACCESORIO;
+  return d;
+}
+
+/**
+ * Datos desde el asunto, en cualquier orden. Ejemplos reales:
+ *  "RESERVA DE ACCESORIOS- PROMO CHAPON Y TUERCAS + PARLANTES -JUAN CRISOSTOMO GOMEZ-TRACKER 1.2T LT AT- CHASIS 9BGEA76C0VB114232- CTA 67179-OFERTA 4305251"
+ *  "RESERVA DE ACCESORIOS -PROMO CHAPON Y TUERCAS + BARRA TUBULAR- VB127504 - MONTANA 1.2T LT AT- OFERTA 4318823- CRUCEÑO ROXANA NIDIA-CTA 53481"
+ * Devuelve null si el asunto no trae un VIN/chasis.
  */
 function accParsearAsunto_(asunto){
-  var a = String(asunto||'').replace(/^\s*((rv|re|fw|fwd|rta|reenv\w*)\s*:\s*)+/i, '').trim();
-  var tipo = (a.match(/^(VENTA|RESERVA)\s+DE\s+ACCESORIOS/i) || [])[1];
-  var mVin = a.match(/CHASIS\s*:?\s*([A-Z0-9]{8,17})/i) || a.match(/VIN\s*:?\s*([A-Z0-9]{8,17})/i);
-  if(!tipo || !mVin) return null;
-  var cta = (a.match(/\b(?:CTA|CUENTA)\s*:?\s*(\d+)/i) || [])[1] || '';
-  var oferta = (a.match(/\bOFERTA\s*:?\s*(\d+)/i) || [])[1] || '';
-  var resto = a.replace(/^(VENTA|RESERVA)\s+DE\s+ACCESORIOS\s*[-:]?/i, '').split(/\bCHASIS\b|\bVIN\b/i)[0];
-  var partes = resto.split(/\s*-\s*/).map(function(x){ return x.trim(); }).filter(String);
-  var acc = '', cli = '', uni = '';
-  if(partes.length >= 3){ uni = partes.pop(); cli = partes.pop(); acc = partes.join(' - '); }
-  else if(partes.length === 2){ acc = partes[0]; cli = partes[1]; }
-  else acc = partes[0] || '';
-  return {VIN: accNormVin_(mVin[1]), CLIENTE: cli, NRO_CLIENTE: cta, UNIDAD: uni, ACCESORIO: acc,
-          OFERTA: oferta, TIPO_PEDIDO: tipo.toUpperCase()==='RESERVA' ? 'Reserva' : 'Venta'};
+  var a = accLimpiarTexto_(asunto).replace(/^\s*((rv|re|fw|fwd|rta|reenv\w*)\s*:\s*)+/i, '').trim();
+  if(!/ACCESORIO/i.test(a)) return null;
+  var d = {TIPO_PEDIDO: /RESERVA/i.test(a) ? 'Reserva' : 'Venta', VIN:'', CLIENTE:'', NRO_CLIENTE:'', UNIDAD:'', ACCESORIO:'', OFERTA:''};
+  var resto = a.replace(/^.*?\bACCESORIOS?\b\s*[-:]?\s*/i, '').replace(/\b(HR|WR|CR|ZR)-V\b/ig, '$1V');
+  var libres = [];
+  resto.split(/\s*-\s*/).map(function(x){ return x.trim(); }).filter(String).forEach(function(p){
+    var m;
+    if((m = p.match(/^(?:CHASIS|VIN|N[°º]?\s*(?:DE\s+)?CHASIS)\s*:?\s*([A-Z0-9]{8,17})$/i))){ d.VIN = accNormVin_(m[1]); return; }
+    if(accEsVin_(p)){ d.VIN = accNormVin_(p); return; }
+    if((m = p.match(/^OFERTA\s*(?:N[°º]?|NRO\.?)?\s*:?\s*(\d+)$/i))){ d.OFERTA = m[1]; return; }
+    if((m = p.match(/^(?:CTA|CUENTA|CLIENTE\s*N[°º]?)\s*:?\s*(\d+)$/i))){ d.NRO_CLIENTE = m[1]; return; }
+    libres.push(p);
+  });
+  if(!d.VIN) return null;
+  // Unidad: primero la que tiene motor/caja; si no, un nombre de modelo que no parezca accesorio.
+  var iU = libres.findIndex(function(p){ return ACC_RE_MOTOR_.test(p); });
+  if(iU < 0) iU = libres.findIndex(function(p){ return ACC_RE_MODELO_.test(p) && !ACC_RE_ACCESORIO_.test(p); });
+  if(iU >= 0) d.UNIDAD = libres.splice(iU, 1)[0];
+  // Accesorio: lo que tenga "+", PROMO o palabras de accesorios. Cliente: un nombre propio.
+  var acc = libres.filter(function(p){ return ACC_RE_ACCESORIO_.test(p); });
+  var otros = libres.filter(function(p){ return !ACC_RE_ACCESORIO_.test(p); });
+  var nombres = otros.filter(function(p){ var n = p.split(/\s+/).length; return /^[A-ZÁÉÍÓÚÑÜ'.\s]+$/i.test(p) && n >= 2 && n <= 6; });
+  if(nombres.length){ d.CLIENTE = nombres[nombres.length-1]; otros.splice(otros.indexOf(d.CLIENTE), 1); }
+  if(!acc.length && otros.length) acc = [otros.shift()];
+  if(!d.CLIENTE && otros.length) d.CLIENTE = otros.pop();
+  d.ACCESORIO = acc.join(' - ');
+  return d;
 }
 
 /** Respuesta de Postventa con formato fijo. Devuelve null si el mail no trae "ESTADO:". */
@@ -5268,15 +5346,19 @@ function accExtraerFechas_(txt, base){
   return Object.keys(unicos).map(function(k){ return unicos[k]; }).sort(function(a,b){ return a-b; });
 }
 
-/** Primeras líneas del mensaje, sin firma. */
-function accResumen_(txt){
+/** Primeras líneas del mensaje, sin saludo ni firma. */
+function accResumen_(txt, remitente){
   var lineas = [];
-  var partes = String(txt||'').split(/\r?\n/);
+  var nombre = accNormNombre_(remitente);
+  var partes = accLimpiarTexto_(txt).split(/\r?\n/);
   for(var i=0;i<partes.length;i++){
     var s = partes[i].trim();
     if(!s) continue;
-    if(/@|^(tel|mobil|m[oó]vil|cel)\b|^paris grupo|^grupo paris|^av\.|^-{3,}|^_{3,}/i.test(s)) break;
-    lineas.push(s.replace(/\.{2,}$/, ''));
+    if(/@|^(tel|mobil|m[oó]vil|cel)\b|^paris (grupo|cars)|^grupo paris|^av\.|^-{3,}|^_{3,}|^forma$|descripci[oó]n generada|^saludos|^atte|^gracias!*$/i.test(s)) break;
+    if(nombre && accNormNombre_(s)===nombre) break;
+    if(lineas.length===0 && /^(hola|buen|estimad)/i.test(s) && s.length<=40 && !/\d|turno|accesorio|repuesto|coloc/i.test(s)) continue;   // saludo
+    if(lineas.length===0 && /^[a-záéíóúñ]+[\s.!,]*$/i.test(s)) continue;   // nombre suelto ("Belen..")
+    lineas.push(s.replace(/\.{2,}$/, '').replace(/\s+\.$/, ''));
     if(lineas.length >= 5) break;
   }
   return lineas.join(' · ').slice(0, 250);
@@ -5355,7 +5437,7 @@ function accLimpio_(o){
  * (remitente y fecha) y qué datos del pedido entendió el sistema. No modifica nada.
  */
 function accDiagnosticar(){
-  var q = 'subject:('+ACC_CFG.ASUNTOS.map(function(a){ return '"'+a+'"'; }).join(' OR ')+') newer_than:'+ACC_CFG.DIAS_BUSQUEDA+'d';
+  var q = ACC_CFG.BUSQUEDA+' newer_than:'+ACC_CFG.DIAS_BUSQUEDA+'d';
   var hilos = GmailApp.search(q, 0, 15);
   Logger.log('Búsqueda: '+q+' → '+hilos.length+' hilo(s)');
   hilos.forEach(function(hilo){

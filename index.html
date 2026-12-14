@@ -9688,7 +9688,7 @@ function accTRender_(){
     return '<button type="button" class="acct-kpi" onclick="'+onclick+'"><div class="n" style="color:'+color+';">'+n+'</div><div class="l">'+l+'</div></button>';
   }
   var h = '<div class="acct-kpis">'+
-    kpi(k.sin, 'Sin respuesta de Postventa', 'var(--text)', "accTIrPedidos_('SOLICITADO')")+
+    kpi(k.sin, 'Sin turno de Postventa', 'var(--text)', "accTIrPedidos_('SOLICITADO')")+
     kpi(k.rep, 'Esperando repuesto', 'var(--caso)', "accTIrPedidos_('ESPERA_REPUESTO')")+
     kpi(k.prop, 'Turnos propuestos a confirmar', 'var(--warn)', "accTIrPedidos_('PROPUESTO')")+
     kpi(k.semana, 'Turnos confirmados esta semana', 'var(--invertido)', "accTUI.semana=null;accTSetTab_('calendario')")+
@@ -9847,6 +9847,7 @@ function accTCardHTML_(t){
       (e ? (e.entregada ? 'Unidad ya entregada' : 'Entrega '+accTEsc_(e.fecha)+(e.hora?' '+accTEsc_(e.hora):''))+(e.sucursal?' · '+accTEsc_(e.sucursal):'') : 'No está cargada en el Planning'+(t.ENTREGA_ESTIMADA?' (mail: '+accTEsc_(t.ENTREGA_ESTIMADA)+')':''))+
     '</div>'+
     accTTurnoHTML_(t, puede)+
+    accTUltimoMovHTML_(t)+
     (t.OBSERVACIONES ? '<div class="acct-linea faint">Obs.: '+accTEsc_(t.OBSERVACIONES)+'</div>' : '')+
     (t.ALERTAS||[]).map(function(a){ return '<div class="acct-alerta" style="color:'+(a.nivel==='alta'?'var(--danger)':'var(--warn)')+';"><span class="material-symbols-outlined" style="font-size:15px;">warning</span>'+accTEsc_(a.texto)+'</div>'; }).join('')+
     '<div class="acct-acciones">'+accTAccionesHTML_(t, puede)+
@@ -9857,6 +9858,12 @@ function accTCardHTML_(t){
   return h;
 }
 
+function accTUltimoMovHTML_(t){
+  var ev = (t.EVENTOS||[]).filter(function(e){ return e.texto.indexOf('🧩')!==0; });
+  if(!ev.length) return '';
+  var u = ev[ev.length-1];
+  return '<div class="acct-linea"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-3px;color:var(--text-faint);">forum</span> Último movimiento '+accTEsc_(String(u.fecha).slice(0,5))+': '+accTEsc_(u.texto.replace(/^\S+\s/, '').replace(/^Novedad en el mail de accesorios \((.+?)\):\s*/, '$1: '))+'</div>';
+}
 function accTTurnoHTML_(t, puede){
   var obsPv = t.OBS_POSTVENTA ? '<div class="acct-linea faint">Postventa: '+accTEsc_(t.OBS_POSTVENTA)+'</div>' : '';
   return accTTurnoBase_(t, puede) + obsPv;
@@ -9892,6 +9899,11 @@ function accTAccionesHTML_(t, puede){
     h += '<details class="acct-otra"><summary class="acct-btn"><span class="material-symbols-outlined">edit_calendar</span>'+(t.TURNO?'Cambiar turno':'Cargar turno')+'</summary>'+
       '<input type="datetime-local" value="'+(sug?accTInputLocal_(sug):'')+'">'+
       '<button type="button" class="acct-btn primario" onclick="accTConfirmar_(\''+t.THREAD_ID+'\', this.parentElement.querySelector(\'input\').value)">Guardar</button></details>';
+    var ll = t.LLEGADA_REPUESTO ? new Date(t.LLEGADA_REPUESTO) : null;
+    h += '<details class="acct-otra"><summary class="acct-btn"><span class="material-symbols-outlined">inventory_2</span>'+(t.ESTADO==='ESPERA_REPUESTO'?'Cambiar llegada':'Esperando repuesto')+'</summary>'+
+      '<span style="font-size:11px;color:var(--text-faint);">Llegada estimada (opcional)</span>'+
+      '<input type="date" value="'+(ll ? ll.getFullYear()+'-'+accTP2_(ll.getMonth()+1)+'-'+accTP2_(ll.getDate()) : '')+'">'+
+      '<button type="button" class="acct-btn primario" onclick="accTRepuesto_(\''+t.THREAD_ID+'\', this.parentElement.querySelector(\'input\').value)">Guardar</button></details>';
     h += '<button type="button" class="acct-btn primario" onclick="accTEstado_(\''+t.THREAD_ID+'\',\'COLOCADO\')"><span class="material-symbols-outlined">task_alt</span>Colocado</button>';
     h += '<button type="button" class="acct-btn peligro" onclick="accTEstado_(\''+t.THREAD_ID+'\',\'CANCELADO\')"><span class="material-symbols-outlined">block</span>Cancelar pedido</button>';
   } else {
@@ -9932,6 +9944,24 @@ function accTEstado_(tid, estado){
     var txt = {COLOCADO:'🔧 Accesorio colocado', CANCELADO:'⛔ Pedido de accesorio cancelado', SOLICITADO:'✉️ Turno de accesorios anulado, vuelve a coordinarse'}[estado];
     showToast(txt.replace(/^\S+\s/, ''));
     accTHistorialLocal_(t, txt+' ('+(usuarioActual()||'Planning')+')');
+    accTCargar_(true).then(accTRefrescar_).catch(function(){});
+  }).catch(function(){ Object.assign(t, antes); accTRefrescar_(); showToast('No se pudo guardar. Revisá la conexión.'); });
+}
+
+function accTRepuesto_(tid, fechaISO){
+  if(!accTPuedeEditar_()){ showToast('Tenés acceso de solo lectura a Accesorios.'); return; }
+  var t = accTBuscar_(tid); if(!t) return;
+  var antes = JSON.parse(JSON.stringify(t));
+  var m = String(fechaISO||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  var ll = m ? new Date(+m[1], +m[2]-1, +m[3]) : null;
+  t.ESTADO = 'ESPERA_REPUESTO'; t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = ll ? ll.toISOString() : ''; t.ORIGEN_TURNO = 'manual';
+  t.ALERTAS = (t.ALERTAS||[]).filter(function(a){ return /Planning/.test(a.texto); });
+  accTRefrescar_();
+  gasPost('accCambiarEstado', {threadId:tid, estado:'ESPERA_REPUESTO', usuario:usuarioActual(), llegada:fechaISO||''}).then(function(res){
+    if(!res || !res.ok){ Object.assign(t, antes); accTRefrescar_(); showToast((res && res.error) || 'No se pudo guardar'); return; }
+    var txtLl = ll ? 'llegada estimada '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1) : 'sin fecha de llegada';
+    showToast('Marcado como esperando repuesto ('+txtLl+')');
+    accTHistorialLocal_(t, '🏭 Postventa pidió repuesto para el accesorio ('+(usuarioActual()||'Planning')+'): '+txtLl);
     accTCargar_(true).then(accTRefrescar_).catch(function(){});
   }).catch(function(){ Object.assign(t, antes); accTRefrescar_(); showToast('No se pudo guardar. Revisá la conexión.'); });
 }
@@ -9984,7 +10014,7 @@ function accTRenderHeadAlerta_(r, ts){
       var ll = t.LLEGADA_REPUESTO ? new Date(t.LLEGADA_REPUESTO) : null;
       tono='warn'; icono='inventory_2'; titulo='Accesorio esperando repuesto'+(ll ? ' · llega aprox. '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1) : '');
     }
-    else { tono='warn'; icono='mail'; titulo='Accesorio pedido: Postventa todavía no dio turno'; }
+    else { tono='warn'; icono='mail'; titulo = t.ULTIMA_RESPUESTA ? 'Accesorio: Postventa respondió, falta la fecha del turno' : 'Accesorio pedido: Postventa todavía no dio turno'; }
     if((t.ALERTAS||[]).some(function(a){ return a.nivel==='alta'; }) && tono!=='danger' && t.ESTADO!=='COLOCADO') tono = 'danger';
     if(orden[tono] > orden[peor]) peor = tono;
     return '<div class="acct-head-fila"><span class="material-symbols-outlined">'+icono+'</span><div><div class="t">'+titulo+'</div><div class="s">'+sub+'</div></div></div>';
