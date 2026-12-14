@@ -6249,6 +6249,7 @@ function pintarDatosCargados_(esPrimeraVezReal){
   restaurarFiltroPreferido_();
   renderSwitcher(); updateDayLabel(); checkBloqueado(); renderAll(); renderDatalists();
   aplicarPermisosUI();
+  try{ if(!MODO_VISTA_PREVIA && typeof accTPrecargar_==='function') accTPrecargar_(); }catch(e){}
   if(esTvRecepcion() && primeraCargaApp_){ abrirModoTV(); }
   else if(primeraCargaApp_){ setAppView('dashboard'); aplicarVistaDeUrl_(); }
   else if(!esPrimeraVezReal){ setAppView(currentAppView); }
@@ -9648,16 +9649,45 @@ function accTBuscar_(tid){ return (ACCT_DATA||[]).find(function(t){ return Strin
 function accTPuedeEditar_(){ return typeof puedeEditarModulo_!=='function' || puedeEditarModulo_('accesorios'); }
 function accTBrand_(t){ return t.ENTREGA ? (BRANDS.find(function(b){ return b.id===t.ENTREGA.marca; }) || null) : null; }
 
+// Copia local de los turnos: la ficha y el calendario muestran el aviso al instante
+// con lo último guardado en este equipo, y se actualiza en segundo plano.
+var ACCT_LS_KEY = 'accTurnosCache_v1';
+function accTLeerLocal_(){
+  if(ACCT_DATA) return;
+  try{
+    var c = JSON.parse(localStorage.getItem(ACCT_LS_KEY) || 'null');
+    if(c && c.turnos){ ACCT_DATA = c.turnos; ACCT_CARGADO_EN = c.t || 0; }
+  }catch(e){}
+}
+function accTGuardarLocal_(){
+  try{ localStorage.setItem(ACCT_LS_KEY, JSON.stringify({t:ACCT_CARGADO_EN, turnos:ACCT_DATA})); }catch(e){}
+}
 function accTCargar_(forzar){
+  accTLeerLocal_();
   if(!forzar && ACCT_DATA && Date.now()-ACCT_CARGADO_EN < 120000) return Promise.resolve(ACCT_DATA);
   if(ACCT_CARGANDO) return ACCT_CARGANDO;
   ACCT_CARGANDO = gasGet('accesoriosTurnos').then(function(res){
     ACCT_CARGANDO = null;
     if(!res || !res.ok) throw new Error((res && res.error) || 'No se pudieron cargar los turnos de accesorios');
     ACCT_DATA = res.turnos || []; ACCT_CARGADO_EN = Date.now();
+    accTGuardarLocal_();
     return ACCT_DATA;
   }).catch(function(err){ ACCT_CARGANDO = null; throw err; });
   return ACCT_CARGANDO;
+}
+// Al abrir el Planning: trae los turnos en segundo plano y los renueva cada 3 minutos,
+// así al abrir una ficha el aviso ya está.
+var _accTTimer = null;
+function accTPrecargar_(){
+  accTLeerLocal_();
+  var traer = function(){
+    if(document.hidden) return;
+    var antes = ACCT_CARGADO_EN;
+    accTCargar_().then(function(){ if(ACCT_CARGADO_EN!==antes) accTRefrescar_(); }).catch(function(){});
+  };
+  setTimeout(traer, 1500);   // después de que terminen de pintarse las entregas
+  if(!_accTTimer) _accTTimer = setInterval(traer, 180000);
+  if(!window._accTVisib){ window._accTVisib = true; document.addEventListener('visibilitychange', function(){ if(!document.hidden) traer(); }); }
 }
 
 // Respeta los filtros de marca y sucursal de arriba. Los pedidos cuyo VIN
@@ -10094,6 +10124,7 @@ function accTEventosEntrega_(r){
 }
 function accTRenderDrawer_(r, sinCargar){
   var box = document.getElementById('dAccTurno'); if(!box) return;
+  accTLeerLocal_();
   if(!ACCT_DATA){ var hl = document.getElementById('dAccTurnoAlerta'); if(hl) hl.style.display = 'none'; }
   var pintar = function(){
     if(detailId!==r.id || detailMarca!==r.marca) return;

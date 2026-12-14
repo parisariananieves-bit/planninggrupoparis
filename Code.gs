@@ -4816,6 +4816,7 @@ function accSincronizar(){
       shE.getRange(shE.getLastRow()+1, 1, nuevosEv.length, ACC_H_EV.length).setValues(nuevosEv);
     }
     var volcados = accVolcarAlPlanning_();
+    if(nuevosEv.length || volcados) accCacheBorrar_();
     return {ok:true, pedidos:todos.length, mailsNuevos:nuevosEv.length, volcadosAlHistorial:volcados};
   } finally {
     lock.releaseLock();
@@ -5001,6 +5002,14 @@ function accTextoHistorial_(e){
 // API — la usa la vista Logística → Accesorios y el detalle de la entrega
 // ------------------------------------------------------------
 function accListar_(){
+  var enCache = accCacheLeer_();
+  if(enCache) return enCache;
+  var res = accListarCalcular_();
+  accCacheGuardar_(res, 300);
+  return res;
+}
+
+function accListarCalcular_(){
   var idx = accIndicePlanning_();
   var hoy = new Date();
   var evPorPedido = {};
@@ -5062,6 +5071,7 @@ function accActualizar_(threadId, usuario, fn){
     accHoja_(ACC_CFG.HOJA_MAILS, ACC_H_EV).appendRow([new Date(), t.VIN, t.CLIENTE, r[0], r[1]||'',
       usuario || 'Planning', t.THREAD_ID, 'manual-'+Date.now(), t.LINK, '']);
     accVolcarAlPlanning_();
+    accCacheBorrar_();
     return {ok:true, turno:accLimpio_(t)};
   } finally {
     lock.releaseLock();
@@ -5115,7 +5125,8 @@ function accIndicePlanning_(){
   Object.keys(HOJAS).forEach(function(marca){
     var sh = getSheetPorMarca_(marca);
     if(!sh || sh.getLastRow() < 2) return;
-    var ancho = Math.min(sh.getLastColumn(), CAMPOS.length);
+    var maxCol = 0; Object.keys(cols).forEach(function(k){ if(cols[k] + 1 > maxCol) maxCol = cols[k] + 1; });
+    var ancho = Math.min(sh.getLastColumn(), maxCol);
     sh.getRange(2, 1, sh.getLastRow()-1, ancho).getValues().forEach(function(r){
       if(!r[cols.id]) return;
       var vin = accNormVin_(r[cols.chasis]);
@@ -5396,6 +5407,33 @@ function accResumen_(txt, remitente){
   }
   return lineas.join(' · ').slice(0, 250);
 }
+
+// ------------------------------------------------------------
+// CACHÉ DEL LISTADO (CacheService, comprimido y en partes de 90 KB)
+// ------------------------------------------------------------
+var ACC_CACHE_KEY = 'accListar_v1';
+function accCacheGuardar_(obj, segundos){
+  try{
+    var b = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(obj), 'application/json')).getBytes());
+    var partes = []; for(var i=0;i<b.length;i+=90000) partes.push(b.slice(i, i+90000));
+    if(partes.length > 9) return;
+    var m = {}; m[ACC_CACHE_KEY+'_n'] = String(partes.length);
+    partes.forEach(function(p, i){ m[ACC_CACHE_KEY+'_'+i] = p; });
+    CacheService.getScriptCache().putAll(m, segundos);
+  }catch(e){}
+}
+function accCacheLeer_(){
+  try{
+    var c = CacheService.getScriptCache();
+    var n = +c.get(ACC_CACHE_KEY+'_n'); if(!n) return null;
+    var keys = []; for(var i=0;i<n;i++) keys.push(ACC_CACHE_KEY+'_'+i);
+    var g = c.getAll(keys), b = '';
+    for(var j=0;j<n;j++){ if(!g[keys[j]]) return null; b += g[keys[j]]; }
+    var blob = Utilities.newBlob(Utilities.base64Decode(b), 'application/x-gzip');
+    return JSON.parse(Utilities.ungzip(blob).getDataAsString());
+  }catch(e){ return null; }
+}
+function accCacheBorrar_(){ try{ CacheService.getScriptCache().remove(ACC_CACHE_KEY+'_n'); }catch(e){} }
 
 // ------------------------------------------------------------
 // HELPERS
