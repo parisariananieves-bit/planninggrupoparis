@@ -9926,12 +9926,20 @@ function accTRefrescar_(){
 }
 
 // ---------------------------- detalle de la entrega ----------------------------
+function accTEventosEntrega_(r){
+  var out = [];
+  (ACCT_DATA||[]).forEach(function(t){
+    if(t.ENTREGA && t.ENTREGA.marca===r.marca && String(t.ENTREGA.id)===String(r.id)) out = out.concat(t.EVENTOS||[]);
+  });
+  return out;
+}
 function accTRenderDrawer_(r, sinCargar){
   var box = document.getElementById('dAccTurno'); if(!box) return;
   var pintar = function(){
     if(detailId!==r.id || detailMarca!==r.marca) return;
     var ts = (ACCT_DATA||[]).filter(function(t){ return t.ENTREGA && t.ENTREGA.marca===r.marca && String(t.ENTREGA.id)===String(r.id); });
     if(!ts.length){ box.innerHTML = ''; return; }
+    if(ts.some(function(t){ return (t.EVENTOS||[]).length; }) && typeof renderHistorialUI==='function') renderHistorialUI(r);
     var puede = accTPuedeEditar_();
     box.innerHTML = ts.map(function(t){
       var st = ACCT_ESTADOS[t.ESTADO] || ACCT_ESTADOS.SOLICITADO;
@@ -14498,6 +14506,13 @@ function historialDerivado_(r, propios){
     var primera = propios.map(function(h){ return h.fecha; }).filter(Boolean).sort(function(a,b){ return parsearFechaHistorial_(a)-parsearFechaHistorial_(b); })[0];
     out.push({fecha: primera || r.creadoFecha || r.fecha || '', texto:'📝 Observaciones cargadas al agendar: “'+String(r.observaciones).slice(0,100)+'”', derivado:true});
   }
+  // Mails de accesorios (Belén → Postventa) ya leídos por el backend: se muestran al toque,
+  // aunque el historial guardado de la entrega todavía no se haya recargado.
+  try{
+    if(typeof accTEventosEntrega_==='function') accTEventosEntrega_(r).forEach(function(ev){
+      if(!propios.some(function(h){ return String(h.texto||'')===ev.texto; })) out.push({fecha:ev.fecha, texto:ev.texto, derivado:true});
+    });
+  }catch(e){}
   return out;
 }
 function renderHistorialUI(r){
