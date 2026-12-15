@@ -703,6 +703,40 @@
   .acct-chip small{color:var(--text-faint);display:block;font-size:10.5px;}
   .acct-chip.tent{border-style:dashed;border-left-style:solid;background:transparent;}
   .acct-chip.col{background:var(--ok-soft);opacity:.8;}
+  .acct-modo{display:inline-flex;border:1px solid var(--hairline);border-radius:8px;overflow:hidden;margin-left:10px;}
+  .acct-modo button{border:0;background:var(--panel);color:var(--text-dim);font:inherit;font-size:11.5px;font-weight:600;padding:5px 12px;cursor:pointer;}
+  .acct-modo button+button{border-left:1px solid var(--hairline);}
+  .acct-modo button.activo{background:var(--text);color:var(--panel);}
+  .acct-mes{background:var(--panel);border:1px solid var(--hairline);border-radius:10px;overflow:hidden;}
+  .acct-mes-cab,.acct-mes-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,.55fr);}
+  .acct-mes-cab div{font-size:10.5px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;border-bottom:1px solid var(--hairline);}
+  .acct-mes-dia{min-height:96px;padding:5px 6px;border-right:1px solid var(--hairline);border-bottom:1px solid var(--hairline);min-width:0;}
+  .acct-mes-dia:nth-child(7n){border-right:0;}
+  .acct-mes-dia.fuera{background:var(--panel-2);}
+  .acct-mes-dia.fuera .acct-mes-num{color:var(--text-faint);opacity:.6;}
+  .acct-mes-dia.dom{background:var(--panel-2);}
+  .acct-mes-dia.hoy{box-shadow:inset 0 2px 0 var(--accent);}
+  .acct-mes-dia.hoy .acct-mes-num{color:var(--accent);}
+  .acct-mes-num{border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:var(--text-dim);padding:1px 2px;cursor:pointer;display:flex;align-items:center;gap:5px;width:100%;margin-bottom:3px;}
+  .acct-mes-num:hover{color:var(--text);}
+  .acct-mes-num em{font-style:normal;font-size:10px;margin-left:auto;background:var(--panel-2);border:1px solid var(--hairline);border-radius:8px;padding:0 6px;}
+  .acct-mes-dsem{display:none;}
+  .acct-mchip{border:1px solid var(--hairline);border-left:3px solid var(--hairline);border-radius:5px;padding:2px 5px;margin-bottom:3px;font-size:10.5px;cursor:pointer;background:var(--panel-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;}
+  .acct-mchip:hover{border-color:var(--text-faint);}
+  .acct-mchip.tent{border-style:dashed;border-left-style:solid;background:transparent;}
+  .acct-mchip.col{background:var(--ok-soft);opacity:.8;}
+  .acct-mchip.mal{color:var(--danger);}
+  .acct-mchip .material-symbols-outlined{font-size:11px;vertical-align:-1px;}
+  .acct-mes-mas{border:0;background:none;font:inherit;font-size:10.5px;font-weight:700;color:var(--accent);cursor:pointer;padding:0 2px;}
+  @media (max-width:900px){
+    .acct-mes-cab{display:none;}
+    .acct-mes-grid{grid-template-columns:1fr;}
+    .acct-mes-dia{min-height:0;border-right:0;}
+    .acct-mes-dia.vacio{display:none;}
+    .acct-mes-dsem{display:inline;}
+    .acct-mchip{white-space:normal;}
+    .acct-modo{margin-left:0;}
+  }
   .acct-tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:1px 5px;margin:4px 4px 0 0;}
   .acct-tag.ok{color:var(--ok);background:var(--ok-soft);}
   .acct-tag.mal{color:var(--danger);background:var(--danger-soft);}
@@ -9620,7 +9654,7 @@ function renderFaltantes(){
 // de turno dentro de la sección Accesorios del detalle de la entrega.
 // ============================================================
 var ACCT_DATA = null, ACCT_CARGADO_EN = 0, ACCT_CARGANDO = null;
-var accTUI = {tab:'calendario', semana:null, estado:'activos', q:'', foco:null};
+var accTUI = {tab:'calendario', semana:null, mes:null, modo:(function(){ try{ return localStorage.getItem('accTModo')==='mes' ? 'mes' : 'semana'; }catch(e){ return 'semana'; } })(), estado:'activos', q:'', foco:null};
 var ACCT_ESTADOS = {
   SOLICITADO:{label:'Sin turno', color:'var(--pending)', soft:'var(--pending-soft)', icon:'mail'},
   ESPERA_REPUESTO:{label:'Esperando repuesto', color:'var(--caso)', soft:'var(--caso-soft)', icon:'inventory_2'},
@@ -9751,13 +9785,104 @@ function accTMoverSemana_(n){
   else { b = new Date(b); b.setDate(b.getDate()+7*n); accTUI.semana = b; }
   accTRender_();
 }
+function accTSetModo_(m){
+  accTUI.modo = m;
+  try{ localStorage.setItem('accTModo', m); }catch(e){}
+  if(m==='mes' && !accTUI.mes){ var b = accTUI.semana || new Date(); accTUI.mes = new Date(b.getFullYear(), b.getMonth(), 1); }
+  accTRender_();
+}
+function accTMoverMes_(n){
+  var hoy = new Date(), b = accTUI.mes || new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  accTUI.mes = n===0 ? new Date(hoy.getFullYear(), hoy.getMonth(), 1) : new Date(b.getFullYear(), b.getMonth()+n, 1);
+  accTRender_();
+}
+// Desde el mes: abrir la semana de ese día
+function accTIrSemana_(y, m, d){
+  accTUI.semana = accTInicioSemana_(new Date(y, m, d)); accTUI.modo = 'semana';
+  try{ localStorage.setItem('accTModo', 'semana'); }catch(e){}
+  accTRender_();
+}
 function accTVerPedido_(tid){
   accTUI.tab = 'pedidos'; accTUI.estado = 'todos'; accTUI.q = ''; accTUI.foco = tid; accTRender_();
   var el = document.getElementById('acct-'+tid); if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
 }
 
 // ---------------------------- calendario semanal ----------------------------
+function accTEventosCal_(lista){
+  var ev = [];
+  lista.forEach(function(t){
+    if(t.ESTADO==='CANCELADO') return;
+    if(t.TURNO) ev.push({d:new Date(t.TURNO), t:t, tent:false});
+    else if(t.ESTADO==='PROPUESTO') accTPropuestas_(t).forEach(function(d){ ev.push({d:d, t:t, tent:true}); });
+  });
+  return ev.sort(function(a,b){ return a.d-b.d; });
+}
+function accTModoHTML_(){
+  return '<span class="acct-modo">'+
+    '<button type="button" class="'+(accTUI.modo!=='mes'?'activo':'')+'" onclick="accTSetModo_(\'semana\')">Semana</button>'+
+    '<button type="button" class="'+(accTUI.modo==='mes'?'activo':'')+'" onclick="accTSetModo_(\'mes\')">Mes</button>'+
+  '</span>';
+}
+function accTPieCalHTML_(lista){
+  var h = '';
+  var sinTurno = lista.filter(function(t){ return t.ESTADO==='SOLICITADO' || t.ESTADO==='REPUESTO_RECIBIDO'; }).length;
+  var esperando = lista.filter(function(t){ return t.ESTADO==='ESPERA_REPUESTO'; }).length;
+  if(sinTurno) h += '<div class="acct-pie">'+sinTurno+' pedido'+(sinTurno>1?'s':'')+' todavía sin turno de Postventa. <a href="javascript:void(0)" onclick="accTIrPedidos_(\'sinturno\')">Ver pedidos</a></div>';
+  if(esperando) h += '<div class="acct-pie">'+esperando+' pedido'+(esperando>1?'s':'')+' esperando repuesto. <a href="javascript:void(0)" onclick="accTIrPedidos_(\'ESPERA_REPUESTO\')">Ver pedidos</a></div>';
+  return h;
+}
+var ACCT_MESES_ = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// ---------------------------- calendario mensual ----------------------------
+function accTMesHTML_(lista){
+  var hoy = new Date();
+  var m0 = accTUI.mes || new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  var y = m0.getFullYear(), mo = m0.getMonth();
+  var fin = new Date(y, mo+1, 1);
+  var ev = accTEventosCal_(lista).filter(function(x){ return x.d>=m0 && x.d<fin; });
+  var nConf = ev.filter(function(x){ return !x.tent && x.t.ESTADO!=='COLOCADO'; }).length;
+  var nCol = ev.filter(function(x){ return x.t.ESTADO==='COLOCADO'; }).length;
+  var h = '<div class="acct-semana-nav">'+
+    '<button type="button" class="acct-btn" onclick="accTMoverMes_(-1)"><span class="material-symbols-outlined">chevron_left</span></button>'+
+    '<button type="button" class="acct-btn" onclick="accTMoverMes_(0)">Este mes</button>'+
+    '<button type="button" class="acct-btn" onclick="accTMoverMes_(1)"><span class="material-symbols-outlined">chevron_right</span></button>'+
+    '<b style="font-size:13px;margin-left:4px;">'+ACCT_MESES_[mo]+' '+y+'</b>'+
+    '<span style="font-size:11.5px;color:var(--text-dim);margin-left:6px;">'+nConf+' turno'+(nConf===1?'':'s')+(nCol?' · '+nCol+' colocado'+(nCol===1?'':'s'):'')+'</span>'+
+    accTModoHTML_()+
+    '<span class="acct-leyenda"><i class="acct-ley conf"></i>Confirmado <i class="acct-ley tent"></i>Propuesto, a confirmar <i class="acct-ley col"></i>Colocado</span>'+
+  '</div>';
+  h += '<div class="acct-mes"><div class="acct-mes-cab">'+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(function(d){ return '<div>'+d+'</div>'; }).join('')+'</div><div class="acct-mes-grid">';
+  var d = accTInicioSemana_(m0), hoyKey = hoy.toDateString();
+  while(d < fin || d.getDay()!==1){
+    var delDia = ev.filter(function(x){ return x.d.toDateString()===d.toDateString(); });
+    var fuera = d.getMonth()!==mo, dom = d.getDay()===0;
+    var MAX = 3;
+    h += '<div class="acct-mes-dia'+(fuera?' fuera':'')+(dom?' dom':'')+(d.toDateString()===hoyKey?' hoy':'')+(delDia.length?'':' vacio')+'">'+
+      '<button type="button" class="acct-mes-num" onclick="accTIrSemana_('+d.getFullYear()+','+d.getMonth()+','+d.getDate()+')" title="Ver esa semana">'+
+        '<span class="acct-mes-dsem">'+ACCT_DIAS_[d.getDay()]+' </span>'+d.getDate()+(delDia.length?'<em>'+delDia.length+'</em>':'')+'</button>'+
+      delDia.slice(0, MAX).map(accTMiniChipHTML_).join('')+
+      (delDia.length>MAX ? '<button type="button" class="acct-mes-mas" onclick="accTIrSemana_('+d.getFullYear()+','+d.getMonth()+','+d.getDate()+')">+'+(delDia.length-MAX)+' más</button>' : '')+
+    '</div>';
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+  }
+  h += '</div></div>';
+  if(!ev.length) h += '<div class="acct-pie">No hay turnos de accesorios en '+ACCT_MESES_[mo].toLowerCase()+'.</div>';
+  return h + accTPieCalHTML_(lista);
+}
+function accTMiniChipHTML_(x){
+  var t = x.t, b = accTBrand_(t), colocado = t.ESTADO==='COLOCADO';
+  var tarde = !colocado && accTTurnoTarde_(t, x.d);
+  var alta = (t.ALERTAS||[]).some(function(a){ return a.nivel==='alta'; });
+  var tip = [accTHora_(x.d)+' '+(t.CLIENTE||''), (t.ENTREGA && t.ENTREGA.modelo) || t.UNIDAD || '', t.ACCESORIO || '',
+             accTEntregaTxt_(t.ENTREGA)+(tarde?' · antes del turno':''), x.tent?'Propuesto, a confirmar':colocado?'Colocado':''].filter(String).join('\n');
+  return '<div class="acct-mchip'+(x.tent?' tent':'')+(colocado?' col':'')+((tarde||alta)?' mal':'')+'" style="border-left-color:'+(b?'var('+b.color+')':'var(--hairline)')+';" onclick="accTAbrirDesdeCalendario_(\''+t.THREAD_ID+'\')" title="'+accTEsc_(tip)+'">'+
+    '<b>'+accTHora_(x.d)+'</b> '+accTEsc_(t.CLIENTE)+((tarde||alta)?' <span class="material-symbols-outlined">warning</span>':'')+
+  '</div>';
+}
+
+// ---------------------------- calendario semanal ----------------------------
 function accTCalendarioHTML_(lista){
+  if(accTUI.modo==='mes') return accTMesHTML_(lista);
   var ini = accTUI.semana || accTInicioSemana_(new Date());
   var dias = []; for(var i=0;i<6;i++){ var d = new Date(ini); d.setDate(d.getDate()+i); dias.push(d); }
   var fin = new Date(ini); fin.setDate(fin.getDate()+7);
@@ -9775,6 +9900,7 @@ function accTCalendarioHTML_(lista){
     '<button type="button" class="acct-btn" onclick="accTMoverSemana_(0)">Esta semana</button>'+
     '<button type="button" class="acct-btn" onclick="accTMoverSemana_(1)"><span class="material-symbols-outlined">chevron_right</span></button>'+
     '<b style="font-size:13px;margin-left:4px;">Semana del '+rango+'</b>'+
+    accTModoHTML_()+
     '<span class="acct-leyenda"><i class="acct-ley conf"></i>Confirmado <i class="acct-ley tent"></i>Propuesto, a confirmar <i class="acct-ley col"></i>Colocado</span>'+
   '</div><div class="acct-grid">';
   dias.forEach(function(d){
