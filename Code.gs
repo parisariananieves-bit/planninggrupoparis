@@ -4816,8 +4816,10 @@ function accSincronizar(){
         var resumen = accResumen_(sg.texto, sg.remitente);
         var confirma = /\b(confirmad[oa]|confirmo|queda agendad[oa]|agendad[oa] para|turno asignado)\b/i.test(sg.texto);
         var llego = accLlegoAccesorio_(sg.texto);
-        if(llego && !slots.length) tipo = 'REPUESTO RECIBIDO';
-        else if(/pedido a f[aá]brica|pedir a f[aá]brica|pedido de repuesto|sin stock|se solicit[oó] a/i.test(sg.texto)) tipo = 'PEDIDO A FÁBRICA';
+        var parcial = llego && accLlegadaParcial_(sg.texto);
+        if(parcial && !slots.length) tipo = 'LLEGADA PARCIAL';
+        else if(llego && !slots.length) tipo = 'REPUESTO RECIBIDO';
+        else if(/pedido a f[aá]brica|pedir a f[aá]brica|pedido de repuesto|sin stock|se solicit[oó] a|se (realiza|realizan|realiz[oó]|realizaron|hizo|hace|efectu[oó]a?)\s+(el\s+|un\s+)?pedido|(realizamos|hicimos|hacemos)\s+(el\s+)?pedido|se\s+(pidi[oó]|pidieron|piden?|encarg\w+)\b|\b(pedimos|encargamos)\b/i.test(sg.texto)) tipo = 'PEDIDO A FÁBRICA';
         else if(confirma && slots.length===1) tipo = 'TURNO CONFIRMADO';
         else if(slots.length) tipo = 'TURNO PROPUESTO';
         else if(resumen) tipo = 'RESPUESTA';
@@ -4827,8 +4829,9 @@ function accSincronizar(){
           if(tipo==='TURNO CONFIRMADO'){ t.TURNO = slots[0]; t.ORIGEN_TURNO = 'mail'; t.FECHAS_PROPUESTAS = ''; accSubirEstado_(t, 'CONFIRMADO', sg.fecha); }
           else if(tipo==='TURNO PROPUESTO'){ t.FECHAS_PROPUESTAS = slots.map(accFmt_).join(' | '); accSubirEstado_(t, 'PROPUESTO', sg.fecha); }
           else if(tipo==='PEDIDO A FÁBRICA'){ accSubirEstado_(t, 'ESPERA_REPUESTO', sg.fecha); }
+          else if(tipo==='LLEGADA PARCIAL'){ accSubirEstado_(t, 'ESPERA_REPUESTO', sg.fecha); t.OBS_POSTVENTA = resumen; }
           else if(tipo==='REPUESTO RECIBIDO'){ t.REPUESTO_RECIBIDO = sg.fecha; accSubirEstado_(t, 'REPUESTO_RECIBIDO', sg.fecha); }
-          if(llego && tipo!=='REPUESTO RECIBIDO' && !(t.REPUESTO_RECIBIDO instanceof Date)) t.REPUESTO_RECIBIDO = sg.fecha;
+          if(llego && !parcial && tipo!=='REPUESTO RECIBIDO' && !(t.REPUESTO_RECIBIDO instanceof Date)) t.REPUESTO_RECIBIDO = sg.fecha;
         }
       }
       if(tipo!=='SOLICITUD' && tipo!=='ACCESORIO AGREGADO' && (!(t.ULTIMA_RESPUESTA instanceof Date) || sg.fecha > t.ULTIMA_RESPUESTA)) t.ULTIMA_RESPUESTA = sg.fecha;
@@ -4973,7 +4976,7 @@ function accReprocesarTodo(){
     if(evManuales.length) shE0.getRange(2, 1, evManuales.length, ACC_H_EV.length).setValues(evManuales);
     var prefijos = ['🧩 Pedido de accesorio', '📅 Postventa propuso turno para accesorios', '✅ Turno de colocación de accesorios',
       '🏭 Postventa pidió repuesto', '🏭 Accesorio pedido a fábrica', '📦 Llegó el accesorio a Postventa', '🏭 Repuestos: accesorio pedido', '📦 Repuestos: llegó el accesorio', '🔧 Accesorio colocado', '⛔ Pedido de accesorio cancelado',
-      '✉️ Novedad en el mail de accesorios', '✉️ Turno de accesorios anulado', '➕ Se sumó un accesorio al pedido'];
+      '✉️ Novedad en el mail de accesorios', '✉️ Turno de accesorios anulado', '📦 Repuestos: llegó parte de los accesorios', '➕ Se sumó un accesorio al pedido'];
     var col = accColCampo_('historial');
     Object.keys(HOJAS).forEach(function(marca){
       var sh = getSheetPorMarca_(marca);
@@ -5065,6 +5068,7 @@ function accTextoHistorial_(e){
     case 'TURNO CONFIRMADO': return '✅ Turno de colocación de accesorios confirmado'+quien+det;
     case 'PEDIDO A FÁBRICA':
     case 'PEDIDO DE REPUESTO': return '🏭 Repuestos: accesorio pedido'+quien+det;
+    case 'LLEGADA PARCIAL':  return '📦 Repuestos: llegó parte de los accesorios'+quien+det;
     case 'REPUESTO RECIBIDO':return '📦 Repuestos: llegó el accesorio'+quien+det+' — falta dar turno';
     case 'COLOCADO':         return '🔧 Accesorio colocado'+quien+det;
     case 'CANCELADO':        return '⛔ Pedido de accesorio cancelado'+quien+det;
@@ -5255,25 +5259,69 @@ var ACC_RE_ACCESORIO_ = /\+|PROMO|\bKIT\b|CHAP[OÓ]N|TUERCA|BARRA|CUBRE|COBERTOR
 
 /** "Arribaron los accesorios", "llegó el repuesto", "se recibieron los accesorios", "los accesorios ya llegaron"…
     No cuenta "no llegaron", "todavía no llegó" ni "cuando lleguen". */
+/** Llegó solo una parte: "Arribaron los estribos… seguimos a la espera de los otros". */
+function accLlegadaParcial_(txt){
+  var t = String(txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return /\b(seguimos|quedamos|estamos|continuamos)\s+(a\s+la\s+|en\s+)?espera|\ba\s+la\s+espera\s+de\s+(los|las|el|la)\s+(otros?|otras?|demas|resto)|\b(aun|todavia)\s+(no\s+(llega|arriba|ingresa)|faltan?)|\bfalta(n)?\s+(los|las|el|la)\b|\bresta(n)?\s+(los|las|el|la)\b|\bel\s+resto\b|\bquedan?\s+pendientes?/.test(t);
+}
+
 function accLlegoAccesorio_(txt){
   var t = String(txt||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   var cosa = '(accesorios?|repuestos?|pedido|material|mercaderia|barras?|chapon(es)?|kit|piezas?|productos?)';
   var verbo = '(arrib(aron|o)|lleg(aron|o)|ingres(aron|o)|recibi(mos|eron|o)|se recibi\\w*|(ya\\s+)?(estan?|se encuentran?)\\s+(en\\s+(stock|postventa|el taller|deposito)|disponibles?))';
   var re1 = new RegExp('\\b'+verbo+'\\b[^.\\n]{0,40}\\b'+cosa+'\\b');
   var re2 = new RegExp('\\b'+cosa+'\\b[^.\\n]{0,30}\\b'+verbo+'\\b');
+  var re3 = /^\s*(?:(?:hola|buen(?:os|as)?\s+\w+|ya)[\s,]+)*(arrib(aron|o)|lleg(aron|o)|ingres(aron|o)|se recibi\w*|recibimos)\s+(el|la|los|las|un|una|unos|unas)\b/;
   return t.split(/[.\n!?]+/).some(function(frase){
-    if(!re1.test(frase) && !re2.test(frase)) return false;
+    if(!re1.test(frase) && !re2.test(frase) && !re3.test(frase)) return false;
     return !/\bno\b[^,;]{0,20}\b(arrib|lleg|ingres|recib|esta|se encuentra)|\b(cuando|apenas|si)\b[^,;]{0,25}\b(lleguen?|arriben?|ingresen?)/.test(frase);
   });
 }
 
 /** Saca lo que Gmail/Outlook meten en el texto: links, negritas, citas ">". */
 function accLimpiarTexto_(s){
-  return String(s||'')
+  return accDesenvolver_(String(s||'')
     .replace(/\[([^\]\n]*)\]\((?:https?|mailto):[^)\s]*\)/gi, '$1')   // [texto](url) → texto
     .replace(/<(?:https?|mailto):[^>\s]*>/gi, '')                     // <url>
     .replace(/\*/g, '')
-    .replace(/^[ \t]*>+[ \t]?/gm, '');
+    .replace(/^[ \t]*>+[ \t]?/gm, ''));
+}
+
+/** Gmail entrega el texto cortado en renglones de ~76 caracteres: se vuelven a unir
+    los encabezados citados (De:/Para:/CC:…) y los campos del formulario (ACCESORIO: …). */
+function accDesenvolver_(s){
+  var ls = String(s).replace(/\r\n?/g, '\n').split('\n'), out = [];
+  var reHead = /^\s*(De|From|Para|To|CC|Cc|CCO|Enviado(?: el)?|Sent|Date|Fecha|Asunto|Subject|Importancia)\s*:/i;
+  var reEtiq = /^\s*[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ .°º()\/]{1,35}:/;
+  for(var i=0;i<ls.length;i++){
+    var l = ls[i];
+    var esHead = reHead.test(l), esCampo = !esHead && reEtiq.test(l);
+    var esEl = /^\s*(El|On)\s.+\d/.test(l) && !/(escribi[oó]|wrote):\s*$/i.test(l);
+    if(esHead || esCampo || esEl){
+      var ult = l, nAs = 0;
+      while(i+1 < ls.length){
+        var sig = ls[i+1], st = sig.trim();
+        if(!st || reHead.test(sig) || reEtiq.test(sig)) break;
+        if(esEl){
+          if(i+1 - out.length > 3) break;
+          var hasta = -1;
+          for(var k=i+1;k<Math.min(i+4, ls.length);k++){ if(/(escribi[oó]|wrote):\s*$/i.test(ls[k])){ hasta = k; break; } }
+          if(hasta < 0) break;
+          for(var k2=i+1;k2<=hasta;k2++) l += ' '+ls[k2].trim();
+          i = hasta; break;
+        }
+        // encabezados: siempre continúan hasta la línea vacía; campos: solo si el renglón venía largo (cortado)
+        var cortado = ult.replace(/\s+$/, '').length >= 60 || /[\[<(;,+]\s*$/.test(ult) || /^[\]>);,+]/.test(st);
+        if(!esHead && !cortado) break;
+        // el asunto sigue hasta la línea vacía (como mucho 4 renglones más)
+        if(esHead && /^\s*(Asunto|Subject)/i.test(l) && (++nAs > 4)) break;
+        l = l.replace(/\s+$/, '') + (/^[\]>)]/.test(st) ? '' : ' ') + st;
+        ult = sig; i++;
+      }
+    }
+    out.push(l);
+  }
+  return out.join('\n');
 }
 
 function accEsVin_(p){
