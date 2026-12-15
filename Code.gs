@@ -4746,6 +4746,14 @@ function accSincronizar(){
       var primero = formularios.filter(function(f){ return f && f.VIN; })[0];
       if(!primero) return;
       segs.forEach(function(sg, idx){
+        if(formularios[idx] || accParsearRespuesta_(sg.texto, sg.fecha)) return;
+        var f = accParsearSolicitud_(sg.texto, delAsunto, primero.VIN);
+        if(f && f.VIN){
+          if(delAsunto && f.ACCESORIO===delAsunto.ACCESORIO && !f.AGREGADO) return;  // solo repite el asunto
+          formularios[idx] = f;
+        }
+      });
+      segs.forEach(function(sg, idx){
         var datos = formularios[idx] && formularios[idx].VIN ? formularios[idx] : null;
         items.push({sg:sg, datos:datos, primero:primero, pk:accClavePedido_(datos || primero), link:link});
       });
@@ -4760,7 +4768,7 @@ function accSincronizar(){
         var b0 = datos || it.primero;
         t = {THREAD_ID:pk, ESTADO:'SOLICITADO', FECHA_ESTADO:sg.fecha, FECHA_SOLICITUD:sg.fecha,
              SOLICITADO_POR:sg.remitente, FECHAS_PROPUESTAS:'', TURNO:'', ORIGEN_TURNO:''};
-        Object.keys(b0).forEach(function(k){ if(b0[k]!=='' && b0[k]!=null && k!=='ACCESORIO' && k!=='COSTO') t[k] = b0[k]; });
+        Object.keys(b0).forEach(function(k){ if(b0[k]!=='' && b0[k]!=null && k!=='ACCESORIO' && k!=='COSTO' && k!=='AGREGADO') t[k] = b0[k]; });
         t.ACCESORIO = b0.ACCESORIO || ''; t.COSTO = b0.COSTO || '';
         porPedido[pk] = t;
       }
@@ -4774,9 +4782,13 @@ function accSincronizar(){
       if(datos){
         tipo = 'SOLICITUD';
         detalle = [datos.ACCESORIO, datos.COSTO, datos.FORMA_PAGO].filter(Boolean).join(' · ');
+        if(!nuevo && t.ACCESORIO && accUnirAccesorios_(t.ACCESORIO, datos.ACCESORIO).hayNuevo){
+          tipo = 'ACCESORIO AGREGADO';
+          detalle = [accUnirAccesorios_('', datos.ACCESORIO).texto.split(' + ').filter(function(x){ return accUnirAccesorios_(t.ACCESORIO, x).hayNuevo; }).join(' + '), datos.COSTO].filter(Boolean).join(' · ');
+        }
         // Completar datos que falten (no se pisan con vacíos)
         Object.keys(datos).forEach(function(k){
-          if(k==='ACCESORIO' || k==='COSTO' || k==='CLAVE_ACC') return;
+          if(k==='ACCESORIO' || k==='COSTO' || k==='CLAVE_ACC' || k==='AGREGADO') return;
           if(datos[k]!=='' && datos[k]!=null && (!t[k] || k==='LINK')) t[k] = datos[k];
         });
         var union = accUnirAccesorios_(t.ACCESORIO, datos.ACCESORIO);
@@ -4819,7 +4831,7 @@ function accSincronizar(){
           if(llego && tipo!=='REPUESTO RECIBIDO' && !(t.REPUESTO_RECIBIDO instanceof Date)) t.REPUESTO_RECIBIDO = sg.fecha;
         }
       }
-      if(tipo!=='SOLICITUD' && (!(t.ULTIMA_RESPUESTA instanceof Date) || sg.fecha > t.ULTIMA_RESPUESTA)) t.ULTIMA_RESPUESTA = sg.fecha;
+      if(tipo!=='SOLICITUD' && tipo!=='ACCESORIO AGREGADO' && (!(t.ULTIMA_RESPUESTA instanceof Date) || sg.fecha > t.ULTIMA_RESPUESTA)) t.ULTIMA_RESPUESTA = sg.fecha;
       nuevosEv.push([sg.fecha, t.VIN, t.CLIENTE, tipo, detalle, sg.remitente, t.THREAD_ID, clave, it.link, '']);
     });
 
@@ -4961,7 +4973,7 @@ function accReprocesarTodo(){
     if(evManuales.length) shE0.getRange(2, 1, evManuales.length, ACC_H_EV.length).setValues(evManuales);
     var prefijos = ['🧩 Pedido de accesorio', '📅 Postventa propuso turno para accesorios', '✅ Turno de colocación de accesorios',
       '🏭 Postventa pidió repuesto', '🏭 Accesorio pedido a fábrica', '📦 Llegó el accesorio a Postventa', '🏭 Repuestos: accesorio pedido', '📦 Repuestos: llegó el accesorio', '🔧 Accesorio colocado', '⛔ Pedido de accesorio cancelado',
-      '✉️ Novedad en el mail de accesorios', '✉️ Turno de accesorios anulado'];
+      '✉️ Novedad en el mail de accesorios', '✉️ Turno de accesorios anulado', '➕ Se sumó un accesorio al pedido'];
     var col = accColCampo_('historial');
     Object.keys(HOJAS).forEach(function(marca){
       var sh = getSheetPorMarca_(marca);
@@ -5048,6 +5060,7 @@ function accTextoHistorial_(e){
   var det = e.DETALLE ? ': '+e.DETALLE : '';
   switch(String(e.TIPO)){
     case 'SOLICITUD':        return '🧩 Pedido de accesorio enviado por mail'+quien+det;
+    case 'ACCESORIO AGREGADO': return '➕ Se sumó un accesorio al pedido'+quien+det;
     case 'TURNO PROPUESTO':  return '📅 Postventa propuso turno para accesorios'+quien+det;
     case 'TURNO CONFIRMADO': return '✅ Turno de colocación de accesorios confirmado'+quien+det;
     case 'PEDIDO A FÁBRICA':
@@ -5275,7 +5288,7 @@ function accEsVin_(p){
  * "asunto" (opcional) son los datos sacados del asunto del hilo, para completar.
  * Devuelve null si el texto no es un pedido (por ejemplo, la respuesta de Postventa).
  */
-function accParsearSolicitud_(txt, asunto){
+function accParsearSolicitud_(txt, asunto, vinHilo){
   txt = accLimpiarTexto_(txt);
   var c = function(et){ var m = txt.match(new RegExp('^\\s*'+et+'\\s*:[ \\t]*(.*)$', 'im')); return m ? m[1].trim() : ''; };
   // Campo que sigue en las líneas de abajo (hasta una línea vacía, otro campo o la firma)
@@ -5302,15 +5315,29 @@ function accParsearSolicitud_(txt, asunto){
       var m = l.trim().match(/^(.+?)[\s:.-]*\$\s*([\d.,]+)\s*$/);
       if(!m) return;
       var nombre = m[1].replace(/\(\s*c[oó]d(?:igo|\.)?[^)]*\)/ig, '').replace(/\s{2,}/g, ' ').replace(/[\s:.-]+$/, '').trim();
-      if(!nombre || /^(total|costo|precio|importe|se[nñ]a|saldo|pago|subtotal)\b/i.test(nombre)) return;
+      if(!nombre || /^(total|costo|precio|importe|se[nñ]a|saldo|pago|subtotal|disponibles?|no disponibles?|se coloca|no se coloca|estado)\b/i.test(nombre)) return;
       items.push(nombre);
+    });
+  }
+  // Accesorio agregado en la cadena con texto libre: "el cliente agrega también una alfombra", "sumar al pedido: cubre volante"
+  var agregado = false;
+  if(!accEtiqueta && !items.length && vinHilo){
+    txt.split('\n').some(function(l){
+      if(/\b(turno|fecha|foto|adjunt|archivo|mail|correo|factura|reclamo|copia|cc|oferta|dato|informaci[oó]n|link)\b/i.test(l)) return false;
+      var m = l.match(/\b(?:(?:se\s+)?(?:agreg(?:a|o|ó|ue|uen|ar|amos|aron|ale|ó)|sum(?:a|o|ó|e|en|ar|amos|aron|ale)|adicion(?:a|o|ó|ar|al)|incorpor(?:a|o|ó|ar|amos))|tambi[eé]n\s+(?:quiere|lleva|solicita|compra|pide|va)|(?:quiere|lleva|solicita|compra|pide)\s+tambi[eé]n)\b[\s:]*(?:tambi[eé]n\s+)?(?:(?:al|el|del)\s+pedido\s*:?\s*)?(?:(?:un|una|unos|unas|el|la|los|las)\s+)?(?:accesorios?\s*:?\s*)?(.{3,90})$/i);
+      if(!m) return false;
+      var it = m[1].split(/\s*(?:\.|,\s*(?:por favor|gracias|saludos)|\s+por favor|\$|\bpor\s+un\s+total)/i)[0].replace(/^(?:la|el|una?)\s+/i,'').trim();
+      if(it.length < 3 || /^(a la|al|lo|los mismos?|la misma)\b/i.test(it)) return false;
+      items.push(it); agregado = true;
+      var pr = l.match(/\$\s*([\d.,]+)/); if(pr) items._costo = '$'+pr[1].replace(/[.,]+$/, '');
+      return true;
     });
   }
   // Es un pedido si trae la etiqueta ACCESORIO, la lista con precios, o el VIN escrito + "solicita … accesorios".
   // Un "arribaron los accesorios solicitados" no es un pedido nuevo.
   var esPedido = !!accEtiqueta || items.length > 0 || (!!vin && /solicita[^\n]{0,40}accesorio|accesorios?\s+solicitad/i.test(txt) && !accLlegoAccesorio_(txt));
   if(!esPedido) return null;
-  if(!vin && !(asunto && asunto.VIN)) return null;
+  if(!vin && !(asunto && asunto.VIN) && !vinHilo) return null;
 
   var cli = c('CLIENTE') || c('TITULAR');
   var nro = cli.match(/\((\d+)\)/);
@@ -5327,11 +5354,13 @@ function accParsearSolicitud_(txt, asunto){
     OFERTA: oferta,
     UNIDAD: unidad,
     ACCESORIO: accEtiqueta || items.join(' + '),
-    COSTO: c('COSTO') || c('PRECIO') || c('IMPORTE') || (total ? '$'+total : ''),
+    COSTO: c('COSTO') || c('PRECIO') || c('IMPORTE') || (total ? '$'+total : '') || items._costo || '',
     FORMA_PAGO: c('FORMA DE PAGO') || c('PAGO'),
     ENTREGA_ESTIMADA: c('FECHA ESTIMADA DE ENTREGA') || c('FECHA DE ENTREGA') || c('ENTREGA'),
     OBSERVACIONES: (cMulti('OBSERVACIONES?') || c('OBS\\.?')).replace(/^[\s\-_.·*]+$/, '')
   };
+  if(!d.VIN && !(asunto && asunto.VIN)) d.VIN = vinHilo || '';
+  if(agregado) d.AGREGADO = true;
   if(asunto){
     Object.keys(asunto).forEach(function(k){ if(!d[k]) d[k] = asunto[k]; });
     if(asunto.TIPO_PEDIDO) d.TIPO_PEDIDO = asunto.TIPO_PEDIDO;
