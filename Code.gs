@@ -4725,87 +4725,102 @@ function accSincronizar(){
     accLeer_(shE).forEach(function(e){ vistos[String(e.MSG_ID)] = true; });
     var nuevosEv = [];
 
+    // 1) Juntar todos los mails (y los citados adentro) de todos los hilos.
+    //    Un pedido = una unidad (VIN): los mails de esa unidad se suman a la misma tarjeta
+    //    aunque vengan en cadenas distintas.
+    var items = [];
     var q = ACC_CFG.BUSQUEDA+' newer_than:'+ACC_CFG.DIAS_BUSQUEDA+'d';
     GmailApp.search(q, 0, 100).forEach(function(hilo){
       var link = hilo.getPermalink();
-      // Todos los mails del hilo, incluidos los que vienen citados o reenviados
-      // adentro de otro ("De: / Enviado el:"), cada uno con su remitente y fecha reales.
       var segs = [];
       hilo.getMessages().forEach(function(m){ segs = segs.concat(accSegmentos_(m)); });
       segs.sort(function(a,b){ return a.fecha - b.fecha; });
-
       var asuntoHilo = '';
       try{ asuntoHilo = hilo.getFirstMessageSubject() || ''; }catch(e){}
       var delAsunto = accParsearAsunto_(asuntoHilo);
       var formularios = segs.map(function(sg){ return accParsearSolicitud_(sg.texto, delAsunto); });
       if(delAsunto && !formularios.some(function(f){ return f && f.VIN; })){
-        // Sin pedido reconocible en el cuerpo: el mail original (el más viejo) es el pedido, con los datos del asunto.
         if(!segs.length) return;
         formularios[0] = Object.assign({CLAVE_ACC: delAsunto.ACCESORIO}, delAsunto);
       }
       var primero = formularios.filter(function(f){ return f && f.VIN; })[0];
       if(!primero) return;
-      var actual = null;   // pedido al que se asignan las respuestas (el último formulario visto)
-
       segs.forEach(function(sg, idx){
         var datos = formularios[idx] && formularios[idx].VIN ? formularios[idx] : null;
-        var base = datos || (actual ? null : primero);
-        if(base){
-          var pk = accClavePedido_(base);
-          var t0 = porPedido[pk];
-          if(!t0){
-            t0 = {THREAD_ID:pk, ESTADO:'SOLICITADO', FECHA_ESTADO:sg.fecha, FECHA_SOLICITUD:sg.fecha,
-                  SOLICITADO_POR:sg.remitente, FECHAS_PROPUESTAS:'', TURNO:'', ORIGEN_TURNO:''};
-            porPedido[pk] = t0;
-          }
-          Object.keys(base).forEach(function(k){ if(base[k]!=='' && base[k]!=null) t0[k] = base[k]; });
-          t0.LINK = link;
-          actual = t0;
-        }
-        var t = actual;
-        // Mismo mail = mismo pedido + remitente + minuto + comienzo del texto (igual en el original y citado).
-        var clave = t.THREAD_ID+'|'+accNormNombre_(sg.remitente)+'|'+Utilities.formatDate(sg.fecha, Session.getScriptTimeZone(), 'yyyyMMddHHmm')+
-          '|'+accNormNombre_(accResumen_(sg.texto, sg.remitente)).slice(0, 30);
-        if(vistos[clave]) return;
-        vistos[clave] = true;   // también evita duplicar el mismo mail citado en otro hilo
-
-        var tipo = null, detalle = '', resp;
-        if(datos){
-          tipo = 'SOLICITUD';
-          detalle = [datos.ACCESORIO, datos.COSTO, datos.FORMA_PAGO].filter(Boolean).join(' · ');
-          if(!(t.FECHA_SOLICITUD instanceof Date) || sg.fecha <= t.FECHA_SOLICITUD){ t.FECHA_SOLICITUD = sg.fecha; t.SOLICITADO_POR = sg.remitente; }
-        } else if((resp = accParsearRespuesta_(sg.texto, sg.fecha))){
-          // Respuesta con formato fijo de Postventa: manda sobre todo lo demás.
-          tipo = resp.tipo; detalle = resp.detalle;
-          t.OBS_POSTVENTA = resp.obs || t.OBS_POSTVENTA || '';
-          if(resp.estado==='CONFIRMADO'){ t.TURNO = resp.fechas[0]; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = ''; }
-          else if(resp.estado==='PROPUESTO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = resp.fechas.map(accFmt_).join(' | '); t.LLEGADA_REPUESTO = ''; }
-          else if(resp.estado==='ESPERA_REPUESTO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = resp.llegada || ''; }
-          else if(resp.estado==='REPUESTO_RECIBIDO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.REPUESTO_RECIBIDO = sg.fecha; }
-          t.ESTADO = resp.estado; t.FECHA_ESTADO = sg.fecha; t.ORIGEN_TURNO = 'mail';
-        } else {
-          var slots = accExtraerFechas_(sg.texto, sg.fecha);
-          var resumen = accResumen_(sg.texto, sg.remitente);
-          var confirma = /\b(confirmad[oa]|confirmo|queda agendad[oa]|agendad[oa] para|turno asignado)\b/i.test(sg.texto);
-          var llego = accLlegoAccesorio_(sg.texto);
-          if(llego && !slots.length) tipo = 'REPUESTO RECIBIDO';
-          else if(/pedido a f[aá]brica|pedir a f[aá]brica|pedido de repuesto|sin stock/i.test(sg.texto)) tipo = 'PEDIDO A FÁBRICA';
-          else if(confirma && slots.length===1) tipo = 'TURNO CONFIRMADO';
-          else if(slots.length) tipo = 'TURNO PROPUESTO';
-          else if(resumen) tipo = 'RESPUESTA';
-          if(!tipo) return;   // mail vacío (solo firma)
-          detalle = (tipo==='TURNO CONFIRMADO' || tipo==='TURNO PROPUESTO') ? slots.map(accFmtCorto_).join(' o ') : resumen;
-          if(t.ORIGEN_TURNO !== 'manual'){
-            if(tipo==='TURNO CONFIRMADO'){ t.TURNO = slots[0]; t.ORIGEN_TURNO = 'mail'; t.FECHAS_PROPUESTAS = ''; accSubirEstado_(t, 'CONFIRMADO', sg.fecha); }
-            else if(tipo==='TURNO PROPUESTO'){ t.FECHAS_PROPUESTAS = slots.map(accFmt_).join(' | '); accSubirEstado_(t, 'PROPUESTO', sg.fecha); }
-            else if(tipo==='PEDIDO A FÁBRICA'){ accSubirEstado_(t, 'ESPERA_REPUESTO', sg.fecha); }
-            else if(tipo==='REPUESTO RECIBIDO'){ t.REPUESTO_RECIBIDO = sg.fecha; accSubirEstado_(t, 'REPUESTO_RECIBIDO', sg.fecha); }
-            if(llego && tipo!=='REPUESTO RECIBIDO' && !(t.REPUESTO_RECIBIDO instanceof Date)) t.REPUESTO_RECIBIDO = sg.fecha;
-          }
-        }
-        if(tipo!=='SOLICITUD' && (!(t.ULTIMA_RESPUESTA instanceof Date) || sg.fecha > t.ULTIMA_RESPUESTA)) t.ULTIMA_RESPUESTA = sg.fecha;
-        nuevosEv.push([sg.fecha, t.VIN, t.CLIENTE, tipo, detalle, sg.remitente, t.THREAD_ID, clave, link, '']);
+        items.push({sg:sg, datos:datos, primero:primero, pk:accClavePedido_(datos || primero), link:link});
       });
+    });
+
+    // 2) Procesar en el orden real en que se mandaron (un mail viejo no pisa uno nuevo).
+    items.sort(function(a,b){ return a.sg.fecha - b.sg.fecha; });
+    items.forEach(function(it){
+      var sg = it.sg, datos = it.datos, pk = it.pk;
+      var t = porPedido[pk], nuevo = !t;
+      if(nuevo){
+        var b0 = datos || it.primero;
+        t = {THREAD_ID:pk, ESTADO:'SOLICITADO', FECHA_ESTADO:sg.fecha, FECHA_SOLICITUD:sg.fecha,
+             SOLICITADO_POR:sg.remitente, FECHAS_PROPUESTAS:'', TURNO:'', ORIGEN_TURNO:''};
+        Object.keys(b0).forEach(function(k){ if(b0[k]!=='' && b0[k]!=null && k!=='ACCESORIO' && k!=='COSTO') t[k] = b0[k]; });
+        t.ACCESORIO = b0.ACCESORIO || ''; t.COSTO = b0.COSTO || '';
+        porPedido[pk] = t;
+      }
+      t.LINK = it.link;
+      var clave = pk+'|'+accNormNombre_(sg.remitente)+'|'+Utilities.formatDate(sg.fecha, Session.getScriptTimeZone(), 'yyyyMMddHHmm')+
+        '|'+accNormNombre_(accResumen_(sg.texto, sg.remitente)).slice(0, 30);
+      if(vistos[clave]) return;
+      vistos[clave] = true;
+
+      var tipo = null, detalle = '', resp;
+      if(datos){
+        tipo = 'SOLICITUD';
+        detalle = [datos.ACCESORIO, datos.COSTO, datos.FORMA_PAGO].filter(Boolean).join(' · ');
+        // Completar datos que falten (no se pisan con vacíos)
+        Object.keys(datos).forEach(function(k){
+          if(k==='ACCESORIO' || k==='COSTO' || k==='CLAVE_ACC') return;
+          if(datos[k]!=='' && datos[k]!=null && (!t[k] || k==='LINK')) t[k] = datos[k];
+        });
+        var union = accUnirAccesorios_(t.ACCESORIO, datos.ACCESORIO);
+        if(union.hayNuevo){
+          if(!nuevo && t.ACCESORIO && datos.COSTO && t.COSTO && accNormNombre_(t.COSTO)!==accNormNombre_(datos.COSTO)) t.COSTO = t.COSTO+' + '+datos.COSTO;
+          else if(datos.COSTO) t.COSTO = datos.COSTO;
+          // Accesorio nuevo para una unidad que ya tenía pedido: se reabre para coordinarlo.
+          if(!nuevo && t.ACCESORIO && t.ESTADO!=='SOLICITADO'){
+            t.ESTADO = 'SOLICITADO'; t.FECHA_ESTADO = sg.fecha; t.TURNO = ''; t.FECHAS_PROPUESTAS = '';
+            t.ORIGEN_TURNO = ''; t.REPUESTO_RECIBIDO = ''; t.LLEGADA_REPUESTO = ''; t.ULTIMA_RESPUESTA = ''; t.OBS_POSTVENTA = '';
+          }
+          t.ACCESORIO = union.texto;
+        } else if(!t.COSTO && datos.COSTO) t.COSTO = datos.COSTO;
+        if(!(t.FECHA_SOLICITUD instanceof Date) || sg.fecha < t.FECHA_SOLICITUD){ t.FECHA_SOLICITUD = sg.fecha; t.SOLICITADO_POR = sg.remitente; }
+      } else if((resp = accParsearRespuesta_(sg.texto, sg.fecha))){
+        tipo = resp.tipo; detalle = resp.detalle;
+        t.OBS_POSTVENTA = resp.obs || t.OBS_POSTVENTA || '';
+        if(resp.estado==='CONFIRMADO'){ t.TURNO = resp.fechas[0]; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = ''; }
+        else if(resp.estado==='PROPUESTO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = resp.fechas.map(accFmt_).join(' | '); t.LLEGADA_REPUESTO = ''; }
+        else if(resp.estado==='ESPERA_REPUESTO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = resp.llegada || ''; }
+        else if(resp.estado==='REPUESTO_RECIBIDO'){ t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.REPUESTO_RECIBIDO = sg.fecha; }
+        t.ESTADO = resp.estado; t.FECHA_ESTADO = sg.fecha; t.ORIGEN_TURNO = 'mail';
+      } else {
+        var slots = accExtraerFechas_(sg.texto, sg.fecha);
+        var resumen = accResumen_(sg.texto, sg.remitente);
+        var confirma = /\b(confirmad[oa]|confirmo|queda agendad[oa]|agendad[oa] para|turno asignado)\b/i.test(sg.texto);
+        var llego = accLlegoAccesorio_(sg.texto);
+        if(llego && !slots.length) tipo = 'REPUESTO RECIBIDO';
+        else if(/pedido a f[aá]brica|pedir a f[aá]brica|pedido de repuesto|sin stock|se solicit[oó] a/i.test(sg.texto)) tipo = 'PEDIDO A FÁBRICA';
+        else if(confirma && slots.length===1) tipo = 'TURNO CONFIRMADO';
+        else if(slots.length) tipo = 'TURNO PROPUESTO';
+        else if(resumen) tipo = 'RESPUESTA';
+        if(!tipo) return;
+        detalle = (tipo==='TURNO CONFIRMADO' || tipo==='TURNO PROPUESTO') ? slots.map(accFmtCorto_).join(' o ') : resumen;
+        if(t.ORIGEN_TURNO !== 'manual'){
+          if(tipo==='TURNO CONFIRMADO'){ t.TURNO = slots[0]; t.ORIGEN_TURNO = 'mail'; t.FECHAS_PROPUESTAS = ''; accSubirEstado_(t, 'CONFIRMADO', sg.fecha); }
+          else if(tipo==='TURNO PROPUESTO'){ t.FECHAS_PROPUESTAS = slots.map(accFmt_).join(' | '); accSubirEstado_(t, 'PROPUESTO', sg.fecha); }
+          else if(tipo==='PEDIDO A FÁBRICA'){ accSubirEstado_(t, 'ESPERA_REPUESTO', sg.fecha); }
+          else if(tipo==='REPUESTO RECIBIDO'){ t.REPUESTO_RECIBIDO = sg.fecha; accSubirEstado_(t, 'REPUESTO_RECIBIDO', sg.fecha); }
+          if(llego && tipo!=='REPUESTO RECIBIDO' && !(t.REPUESTO_RECIBIDO instanceof Date)) t.REPUESTO_RECIBIDO = sg.fecha;
+        }
+      }
+      if(tipo!=='SOLICITUD' && (!(t.ULTIMA_RESPUESTA instanceof Date) || sg.fecha > t.ULTIMA_RESPUESTA)) t.ULTIMA_RESPUESTA = sg.fecha;
+      nuevosEv.push([sg.fecha, t.VIN, t.CLIENTE, tipo, detalle, sg.remitente, t.THREAD_ID, clave, it.link, '']);
     });
 
     var todos = Object.keys(porPedido).map(function(k){ return porPedido[k]; })
@@ -4821,6 +4836,20 @@ function accSincronizar(){
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Suma los accesorios nuevos a la lista de la unidad (sin repetir). */
+function accUnirAccesorios_(viejo, nuevo){
+  var partir = function(x){ return String(x||'').split(/\s*\+\s*/).map(function(p){ return p.trim(); }).filter(String); };
+  var lista = partir(viejo), hayNuevo = false;
+  var norm = lista.map(accNormNombre_);
+  partir(nuevo).forEach(function(p){
+    var n = accNormNombre_(p);
+    if(!n) return;
+    var ya = norm.some(function(v){ return v===n || (v.length>5 && n.indexOf(v)>-1) || (n.length>5 && v.indexOf(n)>-1); });
+    if(!ya){ lista.push(p); norm.push(n); hayNuevo = true; }
+  });
+  return {texto: lista.join(' + '), hayNuevo: hayNuevo};
 }
 
 /**
@@ -4893,7 +4922,7 @@ function accParseFechaHeader_(s){
 /** Un pedido = VIN + accesorio (así un "accesorio adicional" del mismo auto es otro pedido,
     y el mismo pedido reenviado en hilos distintos no se duplica). */
 function accClavePedido_(datos){
-  var base = accNormVin_(datos.VIN).slice(-8)+'|'+accNormNombre_(datos.CLAVE_ACC || datos.ACCESORIO);
+  var base = 'VIN|'+accNormVin_(datos.VIN).slice(-8);   // un pedido por unidad
   var dig = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, base);
   return 'P'+dig.slice(0, 6).map(function(b){ return ((b+256)%256).toString(16).padStart(2,'0'); }).join('');
 }
@@ -4908,13 +4937,30 @@ function accNormNombre_(s){ return String(s||'').toLowerCase().normalize('NFD').
 function accReprocesarTodo(){
   var lock = LockService.getScriptLock();
   lock.waitLock(25000);
+  var manuales = {}, evManuales = [];
   try{
+    // Guardar lo cargado a mano desde el Planning (turnos, esperando/llegó repuesto, colocado…)
+    var shT0 = accHoja_(ACC_CFG.HOJA_TURNOS, ACC_H_TUR), shE0 = accHoja_(ACC_CFG.HOJA_MAILS, ACC_H_EV);
+    accLeer_(shT0).forEach(function(t){
+      if(t.ORIGEN_TURNO !== 'manual' || !t.VIN) return;
+      var k = accClavePedido_({VIN:t.VIN}), prev = manuales[k];
+      if(!prev || (t.FECHA_ESTADO instanceof Date && (!(prev.FECHA_ESTADO instanceof Date) || t.FECHA_ESTADO > prev.FECHA_ESTADO))) manuales[k] = t;
+    });
+    accLeer_(shE0).forEach(function(e){
+      if(String(e.MSG_ID).indexOf('manual-')!==0 || !e.VIN) return;
+      evManuales.push(ACC_H_EV.map(function(h){
+        if(h==='THREAD_ID') return accClavePedido_({VIN:e.VIN});
+        if(h==='PLANNING') return '';
+        return e[h]==null ? '' : e[h];
+      }));
+    });
     [ACC_CFG.HOJA_TURNOS, ACC_CFG.HOJA_MAILS].forEach(function(n){
       var sh = getSS_().getSheetByName(n);
       if(sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow()-1, sh.getLastColumn()).clearContent();
     });
+    if(evManuales.length) shE0.getRange(2, 1, evManuales.length, ACC_H_EV.length).setValues(evManuales);
     var prefijos = ['🧩 Pedido de accesorio', '📅 Postventa propuso turno para accesorios', '✅ Turno de colocación de accesorios',
-      '🏭 Postventa pidió repuesto', '🏭 Accesorio pedido a fábrica', '📦 Llegó el accesorio a Postventa', '🔧 Accesorio colocado', '⛔ Pedido de accesorio cancelado',
+      '🏭 Postventa pidió repuesto', '🏭 Accesorio pedido a fábrica', '📦 Llegó el accesorio a Postventa', '🏭 Repuestos: accesorio pedido', '📦 Repuestos: llegó el accesorio', '🔧 Accesorio colocado', '⛔ Pedido de accesorio cancelado',
       '✉️ Novedad en el mail de accesorios', '✉️ Turno de accesorios anulado'];
     var col = accColCampo_('historial');
     Object.keys(HOJAS).forEach(function(marca){
@@ -4932,7 +4978,23 @@ function accReprocesarTodo(){
   } finally {
     lock.releaseLock();
   }
-  return accSincronizar();
+  var r = accSincronizar();
+  // Volver a aplicar lo manual, salvo que después haya llegado un mail más nuevo
+  if(Object.keys(manuales).length){
+    var shT = accHoja_(ACC_CFG.HOJA_TURNOS, ACC_H_TUR), restaurados = 0;
+    accLeer_(shT).forEach(function(t){
+      var m = manuales[String(t.THREAD_ID)];
+      if(!m) return;
+      if(t.FECHA_ESTADO instanceof Date && m.FECHA_ESTADO instanceof Date && t.FECHA_ESTADO > m.FECHA_ESTADO) return;
+      ['ESTADO','FECHA_ESTADO','TURNO','FECHAS_PROPUESTAS','ORIGEN_TURNO','LLEGADA_REPUESTO','REPUESTO_RECIBIDO'].forEach(function(k){ t[k] = m[k]==null ? '' : m[k]; });
+      shT.getRange(t._fila, 1, 1, ACC_H_TUR.length).setValues([accFilaTurno_(t)]);
+      restaurados++;
+    });
+    accCacheBorrar_();
+    r.manualesRestaurados = restaurados;
+  }
+  r.historialManual = evManuales.length;
+  return r;
 }
 
 function accInstalarTrigger(){
@@ -4989,8 +5051,8 @@ function accTextoHistorial_(e){
     case 'TURNO PROPUESTO':  return '📅 Postventa propuso turno para accesorios'+quien+det;
     case 'TURNO CONFIRMADO': return '✅ Turno de colocación de accesorios confirmado'+quien+det;
     case 'PEDIDO A FÁBRICA':
-    case 'PEDIDO DE REPUESTO': return '🏭 Postventa pidió repuesto para el accesorio'+quien+det;
-    case 'REPUESTO RECIBIDO':return '📦 Llegó el accesorio a Postventa'+quien+det+' — falta dar turno';
+    case 'PEDIDO DE REPUESTO': return '🏭 Repuestos: accesorio pedido'+quien+det;
+    case 'REPUESTO RECIBIDO':return '📦 Repuestos: llegó el accesorio'+quien+det+' — falta dar turno';
     case 'COLOCADO':         return '🔧 Accesorio colocado'+quien+det;
     case 'CANCELADO':        return '⛔ Pedido de accesorio cancelado'+quien+det;
     case 'ANULADO':          return '✉️ Turno de accesorios anulado, vuelve a coordinarse'+quien+det;
@@ -5053,7 +5115,7 @@ function accCambiarEstado_(threadId, estado, usuario, nota, llegada){
     if(e==='ESPERA_REPUESTO'){
       var ll = llegada ? accParseFecha_(String(llegada).length===10 ? llegada+'T00:00' : llegada) : null;
       t.TURNO = ''; t.FECHAS_PROPUESTAS = ''; t.LLEGADA_REPUESTO = ll || '';
-      return ['PEDIDO DE REPUESTO', (ll ? 'llegada estimada '+Utilities.formatDate(ll, Session.getScriptTimeZone(), 'dd/MM') : 'sin fecha de llegada')+(nota ? ' — '+nota : '')];
+      return ['PEDIDO DE REPUESTO', [ll ? 'llegada estimada '+Utilities.formatDate(ll, Session.getScriptTimeZone(), 'dd/MM') : '', nota || ''].filter(String).join(' — ')];
     }
     return [e==='SOLICITADO' ? 'ANULADO' : e, nota || ''];
   });
@@ -5089,7 +5151,7 @@ function accAlertas_(t, hit, hoy){
   if(t.ESTADO==='SOLICITADO'){
     if(t.ULTIMA_RESPUESTA instanceof Date)
       a.push({nivel:'media', texto:'Postventa respondió el '+Utilities.formatDate(t.ULTIMA_RESPUESTA, Session.getScriptTimeZone(), 'dd/MM')+' pero todavía no dio fecha de turno'});
-    else if(horas(t.FECHA_SOLICITUD) > ACC_CFG.HORAS_SIN_RESPUESTA)
+    else if(horas(t.FECHA_ESTADO instanceof Date ? t.FECHA_ESTADO : t.FECHA_SOLICITUD) > ACC_CFG.HORAS_SIN_RESPUESTA)
       a.push({nivel:'alta', texto:'Sin respuesta de Postventa hace más de '+ACC_CFG.HORAS_SIN_RESPUESTA+' h'});
   }
   if(t.ESTADO==='REPUESTO_RECIBIDO'){
@@ -5102,7 +5164,7 @@ function accAlertas_(t, hit, hoy){
     if(t.LLEGADA_REPUESTO instanceof Date && t.LLEGADA_REPUESTO < new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()))
       a.push({nivel:'alta', texto:'El repuesto debía llegar el '+Utilities.formatDate(t.LLEGADA_REPUESTO, Session.getScriptTimeZone(), 'dd/MM')+' y todavía no hay turno'});
     else
-      a.push({nivel:'media', texto:'Esperando repuesto'+(t.LLEGADA_REPUESTO instanceof Date ? ' (llega aprox. '+Utilities.formatDate(t.LLEGADA_REPUESTO, Session.getScriptTimeZone(), 'dd/MM')+')' : ' — sin fecha de llegada')});
+      a.push({nivel:'media', texto:'Esperando repuesto'+(t.LLEGADA_REPUESTO instanceof Date ? ' (llega aprox. '+Utilities.formatDate(t.LLEGADA_REPUESTO, Session.getScriptTimeZone(), 'dd/MM')+')' : '')});
   }
   if(t.ESTADO==='PROPUESTO' && horas(t.FECHA_ESTADO) > ACC_CFG.HORAS_SIN_CONFIRMAR)
     a.push({nivel:'media', texto:'Turno propuesto sin confirmar'});
@@ -5216,6 +5278,21 @@ function accEsVin_(p){
 function accParsearSolicitud_(txt, asunto){
   txt = accLimpiarTexto_(txt);
   var c = function(et){ var m = txt.match(new RegExp('^\\s*'+et+'\\s*:[ \\t]*(.*)$', 'im')); return m ? m[1].trim() : ''; };
+  // Campo que sigue en las líneas de abajo (hasta una línea vacía, otro campo o la firma)
+  var cMulti = function(et){
+    var ls = txt.split('\n'), out = null;
+    for(var i=0;i<ls.length;i++){
+      var m = ls[i].match(new RegExp('^\\s*'+et+'\\s*:[ \\t]*(.*)$', 'i'));
+      if(m){ out = [m[1].trim()];
+        for(var j=i+1;j<ls.length && out.length<6;j++){
+          var l = ls[j].trim();
+          if(!l || /^[A-ZÁÉÍÓÚÑ .]{3,}\s*:/.test(l) || /@|^(saludos|gracias|atte)/i.test(l)) break;
+          out.push(l);
+        }
+        break; }
+    }
+    return out ? out.join(' ').replace(/\s+/g, ' ').trim().slice(0, 300) : '';
+  };
   var vin = accNormVin_(c('VIN') || c('CHASIS') || c('N(?:RO\\.?|°|º)?\\s*(?:DE\\s+)?CHASIS'));
   if(vin && !accEsVin_(vin.slice(-8))) vin = '';
   var accEtiqueta = c('ACCESORIOS?');
@@ -5253,7 +5330,7 @@ function accParsearSolicitud_(txt, asunto){
     COSTO: c('COSTO') || c('PRECIO') || c('IMPORTE') || (total ? '$'+total : ''),
     FORMA_PAGO: c('FORMA DE PAGO') || c('PAGO'),
     ENTREGA_ESTIMADA: c('FECHA ESTIMADA DE ENTREGA') || c('FECHA DE ENTREGA') || c('ENTREGA'),
-    OBSERVACIONES: c('OBSERVACIONES?') || c('OBS\\.?')
+    OBSERVACIONES: (cMulti('OBSERVACIONES?') || c('OBS\\.?')).replace(/^[\s\-_.·*]+$/, '')
   };
   if(asunto){
     Object.keys(asunto).forEach(function(k){ if(!d[k]) d[k] = asunto[k]; });
@@ -5316,14 +5393,21 @@ function accParsearRespuesta_(txt, base){
   var fechas = accExtraerFechas_(c('FECHA(?: DE)? TURNO') || c('TURNO'), base);
   var llegadaTxt = c('LLEGADA(?: ESTIMADA)?') || c('FECHA(?: DE)? LLEGADA');
   var llegada = llegadaTxt ? accExtraerFechas_(llegadaTxt, base)[0] : null;
-  var obs = c('OBSERVACIONES?');
+  var vacio = function(x){ return String(x||'').replace(/^[\s\-_.·*]+$/, ''); };   // "-----" = vacío
+  // Desglose que mandan Repuestos (qué hay y qué no) y Postventa (qué se coloca y qué no)
+  var desglose = [['Disponibles', vacio(c('DISPONIBLES?'))], ['No disponibles', vacio(c('NO DISPONIBLES?'))],
+                  ['Se coloca', vacio(c('SE COLOCA(?:N)?'))], ['No se coloca', vacio(c('NO SE COLOCA(?:N)?'))]]
+    .filter(function(d){ return d[1]; }).map(function(d){ return d[0]+': '+d[1]; });
+  var obs = desglose.concat([vacio(c('OBSERVACIONES?'))].filter(String)).join(' · ');
+  // Repuestos dice "pedido" pero no falta nada: está todo disponible, falta el turno.
+  if(estado==='ESPERA_REPUESTO' && vacio(c('DISPONIBLES?')) && !vacio(c('NO DISPONIBLES?'))) estado = 'REPUESTO_RECIBIDO';
   if(estado==='CONFIRMADO' && fechas.length!==1) estado = fechas.length ? 'PROPUESTO' : null;
   if(estado==='PROPUESTO' && !fechas.length) estado = null;
   if(!estado) return null;   // formato incompleto: se lee como texto libre
   var tipo = {CONFIRMADO:'TURNO CONFIRMADO', PROPUESTO:'TURNO PROPUESTO', ESPERA_REPUESTO:'PEDIDO DE REPUESTO', REPUESTO_RECIBIDO:'REPUESTO RECIBIDO', COLOCADO:'COLOCADO', CANCELADO:'CANCELADO'}[estado];
   var partes = [];
   if(fechas.length && (estado==='CONFIRMADO' || estado==='PROPUESTO')) partes.push(fechas.map(accFmtCorto_).join(' o '));
-  if(estado==='ESPERA_REPUESTO') partes.push(llegada ? 'llegada estimada '+Utilities.formatDate(llegada, Session.getScriptTimeZone(), 'dd/MM') : 'sin fecha de llegada');
+  if(estado==='ESPERA_REPUESTO' && llegada) partes.push('llegada estimada '+Utilities.formatDate(llegada, Session.getScriptTimeZone(), 'dd/MM'));
   if(obs) partes.push(obs);
   return {estado:estado, tipo:tipo, fechas:fechas, llegada:llegada, obs:obs, detalle:partes.join(' — ')};
 }

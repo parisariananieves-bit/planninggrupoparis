@@ -9904,7 +9904,7 @@ function accTUltimoMovHTML_(t){
   return '<div class="acct-linea"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-3px;color:var(--text-faint);">forum</span> Último movimiento '+accTEsc_(String(u.fecha).slice(0,5))+': '+accTEsc_(u.texto.replace(/^\S+\s/, '').replace(/^Novedad en el mail de accesorios \((.+?)\):\s*/, '$1: '))+'</div>';
 }
 function accTTurnoHTML_(t, puede){
-  var obsPv = t.OBS_POSTVENTA ? '<div class="acct-linea faint">Postventa: '+accTEsc_(t.OBS_POSTVENTA)+'</div>' : '';
+  var obsPv = t.OBS_POSTVENTA ? '<div class="acct-linea"><b>Detalle:</b> '+accTEsc_(t.OBS_POSTVENTA)+'</div>' : '';
   return accTTurnoBase_(t, puede) + obsPv;
 }
 function accTTurnoBase_(t, puede){
@@ -9915,8 +9915,8 @@ function accTTurnoBase_(t, puede){
   }
   if(t.ESTADO==='ESPERA_REPUESTO'){
     var ll = t.LLEGADA_REPUESTO ? new Date(t.LLEGADA_REPUESTO) : null;
-    return '<div class="acct-turno"><span class="material-symbols-outlined">inventory_2</span>Repuesto pedido · '+
-      (ll ? 'llegada estimada <b>'+ACCT_DIAS_[ll.getDay()]+' '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1)+'</b>' : 'sin fecha de llegada')+
+    return '<div class="acct-turno"><span class="material-symbols-outlined">inventory_2</span>Repuesto pedido'+
+      (ll ? ' · llegada estimada <b>'+ACCT_DIAS_[ll.getDay()]+' '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1)+'</b>' : '')+
       '<small>cuando llegue, Postventa avisa el turno</small></div>';
   }
   if(t.TURNO){
@@ -9987,7 +9987,7 @@ function accTEstado_(tid, estado){
   accTRefrescar_();
   gasPost('accCambiarEstado', {threadId:tid, estado:estado, usuario:usuarioActual()}).then(function(res){
     if(!res || !res.ok){ Object.assign(t, antes); accTRefrescar_(); showToast((res && res.error) || 'No se pudo guardar'); return; }
-    var txt = {COLOCADO:'🔧 Accesorio colocado', CANCELADO:'⛔ Pedido de accesorio cancelado', SOLICITADO:'✉️ Turno de accesorios anulado, vuelve a coordinarse', REPUESTO_RECIBIDO:'📦 Llegó el accesorio a Postventa'}[estado];
+    var txt = {COLOCADO:'🔧 Accesorio colocado', CANCELADO:'⛔ Pedido de accesorio cancelado', SOLICITADO:'✉️ Turno de accesorios anulado, vuelve a coordinarse', REPUESTO_RECIBIDO:'📦 Repuestos: llegó el accesorio'}[estado];
     showToast(txt.replace(/^\S+\s/, ''));
     accTHistorialLocal_(t, txt+' ('+(usuarioActual()||'Planning')+')'+(estado==='REPUESTO_RECIBIDO' ? ' — falta dar turno' : ''));
     accTCargar_(true).then(accTRefrescar_).catch(function(){});
@@ -10005,9 +10005,9 @@ function accTRepuesto_(tid, fechaISO){
   accTRefrescar_();
   gasPost('accCambiarEstado', {threadId:tid, estado:'ESPERA_REPUESTO', usuario:usuarioActual(), llegada:fechaISO||''}).then(function(res){
     if(!res || !res.ok){ Object.assign(t, antes); accTRefrescar_(); showToast((res && res.error) || 'No se pudo guardar'); return; }
-    var txtLl = ll ? 'llegada estimada '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1) : 'sin fecha de llegada';
-    showToast('Marcado como esperando repuesto ('+txtLl+')');
-    accTHistorialLocal_(t, '🏭 Postventa pidió repuesto para el accesorio ('+(usuarioActual()||'Planning')+'): '+txtLl);
+    var txtLl = ll ? 'llegada estimada '+accTP2_(ll.getDate())+'/'+accTP2_(ll.getMonth()+1) : '';
+    showToast('Marcado como esperando repuesto'+(txtLl ? ' ('+txtLl+')' : ''));
+    accTHistorialLocal_(t, '🏭 Repuestos: accesorio pedido ('+(usuarioActual()||'Planning')+')'+(txtLl ? ': '+txtLl : ''));
     accTCargar_(true).then(accTRefrescar_).catch(function(){});
   }).catch(function(){ Object.assign(t, antes); accTRefrescar_(); showToast('No se pudo guardar. Revisá la conexión.'); });
 }
