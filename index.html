@@ -2006,8 +2006,13 @@
   #viewTv #tvSingleWrap.tvm-on{margin-left:-36px;margin-right:-36px;margin-bottom:-28px;border-radius:0 !important;}
   body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on),body.role-tv #viewTv:has(#tvSingleWrap.tvm-on){padding:0 !important;}
   body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap),body.role-tv #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap){margin-left:14px;margin-right:14px;}
-  body.tv-mode #viewTv #tvSingleWrap.tvm-on,body.role-tv #viewTv #tvSingleWrap.tvm-on{margin:0;}
-  #tvSingleWrap .tvm{border-radius:0;position:relative;overflow:hidden;container-type:size;width:100%;height:var(--tv-alto, 80vh);background:#101113;color:#fff;font-family:'Space Grotesk','Inter',sans-serif;}
+  /* TV real: la tarjeta cubre TODA la pantalla (sin franjas); los controles quedan flotando y aparecen al pasar el mouse por arriba */
+  body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on),body.role-tv #viewTv:has(#tvSingleWrap.tvm-on){position:relative;overflow:hidden;}
+  body.tv-mode #viewTv #tvSingleWrap.tvm-on,body.role-tv #viewTv #tvSingleWrap.tvm-on{margin:0;position:absolute;left:0;top:0;width:100%;height:100%;min-height:0;z-index:1;}
+  body.tv-mode #viewTv #tvSingleWrap.tvm-on .tvm,body.role-tv #viewTv #tvSingleWrap.tvm-on .tvm{height:100%;}
+  body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap),body.role-tv #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap){position:relative;z-index:10;opacity:0;transition:opacity .25s;background:rgba(240,242,246,.96);border-radius:10px;}
+  body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap):hover,body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap):focus-within{opacity:1;}
+  #tvSingleWrap .tvm{container-name:tvmc;border-radius:0;position:relative;overflow:hidden;container-type:size;width:100%;height:var(--tv-alto, 80vh);background:#101113;color:#fff;font-family:'Space Grotesk','Inter',sans-serif;}
   #tvSingleWrap .tvm-stageR{right:0;}
   #tvSingleWrap .tvm-stageL{left:0;}
   #tvSingleWrap .tvm-stageL>*{pointer-events:auto;}
@@ -2053,18 +2058,48 @@
   #tvSingleWrap .tvm-nav .tvm-ic{color:#E3B661;}
   #tvSingleWrap .tvm-lbl{display:block;font-size:1.4cqw;color:rgba(255,255,255,.62);}
   #tvSingleWrap .tvm-card b{display:block;font-size:2.1cqw;font-weight:700;line-height:1.15;}
-  #tvSingleWrap .tvm-pie{position:absolute;left:0;right:0;bottom:0;height:17%;display:flex;align-items:flex-end;justify-content:flex-end;gap:1.6cqw;padding:0 4.5cqw 1.3cqw 0;z-index:3;}
-  #tvSingleWrap .tvm-nav .tvm-pie{padding-right:24cqw;}
+  #tvSingleWrap .tvm-pie{position:absolute;left:0;right:0;bottom:0;height:20%;display:flex;align-items:center;justify-content:flex-end;gap:2cqw;padding:2.4cqw 4.5cqw 0 0;z-index:3;}
+  #tvSingleWrap .tvm-pie::before{content:'';position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(0deg,rgba(8,9,10,.82) 0,rgba(8,9,10,.55) 55%,rgba(8,9,10,0) 100%);z-index:-1;pointer-events:none;}
+  #tvSingleWrap .tvm-nav .tvm-pie{padding-right:25cqw;}
   #tvSingleWrap .tvm-frase{flex:0 1 auto;text-align:left;}
-    #tvSingleWrap .tvm-pie-ic{width:3.8cqw;height:3.8cqw;color:var(--m-acc);flex:none;}
+    #tvSingleWrap .tvm-pie-ic{width:5.6cqw;height:5.6cqw;color:var(--m-acc);flex:none;}
   #tvSingleWrap .tvm-nav .tvm-pie-ic{color:#E3B661;}
-  #tvSingleWrap .tvm-frase-txt{display:block;font-size:2cqw;font-weight:600;line-height:1.2;transition:opacity .4s;}
-  #tvSingleWrap .tvm-dots{display:flex;gap:.6cqw;align-self:flex-end;margin-bottom:.6cqw;}
-  #tvSingleWrap .tvm-dots i{width:.6cqw;height:.6cqw;border-radius:50%;background:rgba(255,255,255,.3);}
+  #tvSingleWrap .tvm-frase-txt{display:block;font-size:3.2cqw;font-weight:700;line-height:1.15;letter-spacing:-.005em;text-shadow:0 .15cqw 1cqw rgba(0,0,0,.7);transition:opacity .4s;}
+  #tvSingleWrap .tvm-dots{display:flex;gap:.9cqw;align-self:center;}
+  #tvSingleWrap .tvm-dots i{width:.95cqw;height:.95cqw;border-radius:50%;background:rgba(255,255,255,.3);}
   #tvSingleWrap .tvm-dots i.on{background:var(--m-acc);}
   #tvSingleWrap .tvm-nav .tvm-dots i.on{background:#E3B661;}
   #tvSingleWrap .tvm-tema{position:absolute;right:.8cqw;top:.8cqw;z-index:5;background:none;border:0;color:rgba(255,255,255,.18);cursor:pointer;}
   #tvSingleWrap .tvm-tema:hover{color:#fff;}
+  /* TV maestro en pantalla vertical / casi cuadrada (celular, tablet en vertical): se apila y usa todo el ancho */
+  @container tvmc (max-aspect-ratio: 11/10){
+    #tvSingleWrap .tvm::before{display:none;}
+    #tvSingleWrap .tvm-stage{width:100cqw;height:100cqh;aspect-ratio:auto;--crop:0px;left:0;right:0;}
+    #viewTv #tvSingleWrap .tvm .tvm-foto{background-size:auto 100%;background-position:80% 50%;-webkit-mask-image:none;mask-image:none;}
+    #tvSingleWrap .tvm-stageR::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(14,15,17,.97) 0,rgba(14,15,17,.93) 46%,rgba(14,15,17,.55) 62%,rgba(14,15,17,0) 80%);}
+    #tvSingleWrap .tvm-top{left:5cqw;right:5cqw;top:4cqw;}
+    #tvSingleWrap .tvm-nav .tvm-top,#tvSingleWrap .tvm-nav .tvm-hora{top:10cqw;}
+    #tvSingleWrap .tvm-gp{height:7cqw;} #tvSingleWrap .tvm-logo{height:6.4cqw;} #tvSingleWrap .tvm-sep{height:6.4cqw;width:.3cqw;}
+    #tvSingleWrap .tvm-marcas{gap:3cqw;}
+    #tvSingleWrap .tvm-hora{right:5cqw;top:4cqw;}
+    #tvSingleWrap .tvm-hora .h{font-size:8cqw;} #tvSingleWrap .tvm-hora .d{font-size:3.2cqw;margin-top:1cqw;}
+    #tvSingleWrap .tvm-info{left:5cqw;top:25cqw;max-width:90cqw;}
+    #tvSingleWrap .tvm-nav .tvm-info{top:33cqw;}
+    #tvSingleWrap .tvm-hola{font-size:6.2cqw;gap:2cqw;} #tvSingleWrap .tvm-barra{width:1.8cqw;height:7cqw;}
+    #tvSingleWrap .tvm-subr{width:30cqw;height:2cqw;margin:.8cqw 0 2cqw 4cqw;}
+    #tvSingleWrap .tvm-cliente{font-size:13cqw;}
+    #tvSingleWrap .tvm-fam .material-symbols-outlined{font-size:5cqw;}
+    #tvSingleWrap .tvm-auto{font-size:4.6cqw;margin-top:2cqw;white-space:normal;}
+    #tvSingleWrap .tvm-ojo .material-symbols-outlined{font-size:4.6cqw;}
+    #tvSingleWrap .tvm-cards{margin-top:4cqw;max-width:90cqw;gap:2.2cqw 2.4cqw;}
+    #tvSingleWrap .tvm-card{gap:2.6cqw;padding:2cqw 3cqw;border-radius:3cqw;}
+    #tvSingleWrap .tvm-ic{font-size:7cqw;} #tvSingleWrap .tvm-lbl{font-size:3cqw;} #tvSingleWrap .tvm-card b{font-size:4.6cqw;}
+    #tvSingleWrap .tvm-pie{height:auto;padding:0 5cqw 3.5cqw;justify-content:flex-start;gap:3cqw;}
+    #tvSingleWrap .tvm-nav .tvm-pie{padding-right:34cqw;}
+    #tvSingleWrap .tvm-pie-ic{width:9cqw;height:9cqw;} #tvSingleWrap .tvm-frase-txt{font-size:4.4cqw;}
+    #tvSingleWrap .tvm-tema{right:2cqw;top:2cqw;} #tvSingleWrap .tvm-tema .material-symbols-outlined{font-size:4cqw;}
+  }
+
   #tvSingleWrap .tvm-tema .material-symbols-outlined{font-size:1.6cqw;}
   #tvSingleWrap .tv3-pie{position:relative;background:#0E1A33;padding:calc(var(--tvu)*1.6) clamp(18px,4cqw,64px) calc(var(--tvu)*1.3);display:flex;flex-direction:column;align-items:center;gap:calc(var(--tvu)*1);overflow:hidden;}
   #tvSingleWrap .tv3-pie::before,#tvSingleWrap .tv3-pie::after{content:'';position:absolute;top:0;bottom:0;width:30%;background:var(--tv-accent);}
@@ -2639,6 +2674,7 @@
   /* Modo TV real: oculta sidebar y barra superior para usar toda la pantalla, */
   /* funcione o no la Fullscreen API del navegador. */
   body.tv-mode .sidebar{display:none;}
+  body.tv-mode .bottom-nav{display:none !important;}
   body.tv-mode header.topbar{display:none;}
   body.tv-mode .main-shell{margin-left:0;}
   body.tv-mode .app-content{padding:0;}
@@ -6320,6 +6356,7 @@ function tvAjustarAlto_(){
   var vtv = document.getElementById('viewTv'), esc = 1;
   var mEsc = vtv && vtv.style.transform && vtv.style.transform.match(/scale\(([\d.]+)\)/); if(mEsc) esc = parseFloat(mEsc[1]) || 1;
   var llena = w.classList.contains('tvm-on');
+  if(llena && document.body.classList.contains('tv-mode')) top = 0;
   var alto = ((window.visualViewport ? window.visualViewport.height : window.innerHeight) - top - (llena ? 0 : 12)) / esc;
   document.documentElement.style.setProperty('--tv-alto', Math.max(320, Math.round(alto))+'px');
 }
@@ -6500,7 +6537,8 @@ function tvmAjustar_(){
     var info = st.querySelector('.tvm-info'), nom = st.querySelector('.tvm-cliente'); if(!info || !nom) return;
     var W = st.getBoundingClientRect().width; if(!W) return;
     info.style.transform = ''; nom.style.fontSize = '';
-    var maxW = W*0.58, base = W*0.076;
+    var vert = st.getBoundingClientRect().height > W*0.8 && st.parentElement && (st.parentElement.getBoundingClientRect().width/st.parentElement.getBoundingClientRect().height) <= 1.1;
+    var maxW = vert ? W*0.88 : W*0.58, base = vert ? W*0.13 : W*0.076;
     var t = nom.firstChild ? nom.firstChild.textContent : '';
     nom.style.fontSize = base+'px';
     // el ancho del texto sin el botón de "familia"
@@ -6508,9 +6546,9 @@ function tvmAjustar_(){
     var w = probe.getBoundingClientRect().width; nom.removeChild(probe);
     if(w > maxW) nom.style.fontSize = (base*maxW/w)+'px';
     var rs = st.getBoundingClientRect(), ri = info.getBoundingClientRect();
-    var limite = rs.top + rs.height*0.835;
+    var limite = rs.top + rs.height*(vert ? 0.8 : 0.835);
     if(ri.bottom > limite){
-      var sc = Math.max(0.5, (limite - ri.top)/(ri.bottom - ri.top));
+      var sc = Math.max(vert ? 0.3 : 0.5, (limite - ri.top)/(ri.bottom - ri.top));
       info.style.transform = 'scale('+sc+')';
     }
   }catch(e){}
