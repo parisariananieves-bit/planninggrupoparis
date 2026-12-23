@@ -2003,7 +2003,11 @@
   #tvSingleWrap .tv3-logo-grande{position:relative;width:min(40%,calc(var(--tvu)*28));margin:0 0 14% 10%;object-fit:contain;background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 50px -20px rgba(16,24,40,.3);}
   /* ===== TV maestro: oscuro 16:9, todo en cqw (escala a Full HD / 4K) ===== */
   #viewTv #tvSingleWrap.tvm-on{background:#050A18 !important;border:0 !important;box-shadow:none !important;padding:0 !important;display:flex;align-items:center;justify-content:center;overflow:hidden;}
-  #tvSingleWrap .tvm{position:relative;overflow:hidden;container-type:size;width:100%;height:var(--tv-alto, 80vh);background:#101113;color:#fff;font-family:'Space Grotesk','Inter',sans-serif;}
+  #viewTv #tvSingleWrap.tvm-on{margin-left:-36px;margin-right:-36px;margin-bottom:-28px;border-radius:0 !important;}
+  body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on),body.role-tv #viewTv:has(#tvSingleWrap.tvm-on){padding:0 !important;}
+  body.tv-mode #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap),body.role-tv #viewTv:has(#tvSingleWrap.tvm-on)>*:not(#tvSingleWrap){margin-left:14px;margin-right:14px;}
+  body.tv-mode #viewTv #tvSingleWrap.tvm-on,body.role-tv #viewTv #tvSingleWrap.tvm-on{margin:0;}
+  #tvSingleWrap .tvm{border-radius:0;position:relative;overflow:hidden;container-type:size;width:100%;height:var(--tv-alto, 80vh);background:#101113;color:#fff;font-family:'Space Grotesk','Inter',sans-serif;}
   #tvSingleWrap .tvm-stageR{right:0;}
   #tvSingleWrap .tvm-stageL{left:0;}
   #tvSingleWrap .tvm-stageL>*{pointer-events:auto;}
@@ -2023,38 +2027,38 @@
   #tvSingleWrap .tvm-nav .tvm-marcas{margin-left:0;}
   #tvSingleWrap .tvm-nav .tvm-info{padding-left:0;}
   #tvSingleWrap .tvm-marcas{display:flex;align-items:center;gap:1.6cqw;}
-  #tvSingleWrap .tvm-gp{height:3.2cqw;width:auto;filter:invert(1);}
+  #tvSingleWrap .tvm-gp{height:3.8cqw;width:auto;filter:invert(1);}
   #tvSingleWrap .tvm-sep{width:.12cqw;height:3.4cqw;background:rgba(255,255,255,.35);}
   #tvSingleWrap .tvm-logo{height:3.4cqw;width:auto;}
   #tvSingleWrap .tvm-logo-peugeot,#tvSingleWrap .tvm-logo-citroen{filter:brightness(0) invert(1);}
   #tvSingleWrap .tvm-hora{text-align:right;}
   #tvSingleWrap .tvm-hora,#tvSingleWrap .tvm-cliente,#tvSingleWrap .tvm-auto{text-shadow:0 .1cqw .8cqw rgba(0,0,0,.65);}
-  #tvSingleWrap .tvm-hora .h{font-size:3.8cqw;font-weight:700;line-height:1;letter-spacing:.02em;}
-  #tvSingleWrap .tvm-hora .d{font-size:1.45cqw;margin-top:.5cqw;color:rgba(255,255,255,.85);text-transform:capitalize;}
-  #tvSingleWrap .tvm-info{position:absolute;left:3.4cqw;top:calc(10cqw + var(--crop));width:max-content;max-width:64cqw;z-index:3;transform-origin:0 0;}
+  #tvSingleWrap .tvm-hora .h{font-size:5cqw;font-weight:700;line-height:1;letter-spacing:.02em;}
+  #tvSingleWrap .tvm-hora .d{font-size:1.9cqw;margin-top:.5cqw;color:rgba(255,255,255,.85);text-transform:capitalize;}
+  #tvSingleWrap .tvm-info{position:absolute;left:3.4cqw;top:calc(10cqw + var(--crop));width:max-content;max-width:60cqw;z-index:3;transform-origin:0 0;}
   #tvSingleWrap .tvm-nav .tvm-info{top:calc(15cqw + var(--crop));}
-  #tvSingleWrap .tvm-hola{display:flex;align-items:center;gap:1cqw;font-size:2.6cqw;font-weight:700;line-height:1;}
-  #tvSingleWrap .tvm-barra{width:.8cqw;height:2.8cqw;background:var(--m-acc);transform:skewX(-18deg);}
-  #tvSingleWrap .tvm-subr{display:block;width:12cqw;height:.8cqw;margin:.3cqw 0 .7cqw 1.8cqw;color:var(--m-acc);}
-  #tvSingleWrap .tvm-cliente{font-size:5.2cqw;font-weight:800;line-height:1.05;letter-spacing:-.01em;white-space:nowrap;}
-  #tvSingleWrap .tvm-auto{margin-top:.9cqw;font-size:1.6cqw;color:rgba(255,255,255,.9);}
+  #tvSingleWrap .tvm-hola{display:flex;align-items:center;gap:1.2cqw;font-size:3.3cqw;font-weight:700;line-height:1;}
+  #tvSingleWrap .tvm-barra{width:1cqw;height:3.5cqw;background:var(--m-acc);transform:skewX(-18deg);}
+  #tvSingleWrap .tvm-subr{display:block;width:15cqw;height:1cqw;margin:.4cqw 0 .9cqw 2.2cqw;color:var(--m-acc);}
+  #tvSingleWrap .tvm-cliente{font-size:7.6cqw;font-weight:800;line-height:1.05;letter-spacing:-.01em;white-space:nowrap;}
+  #tvSingleWrap .tvm-auto{margin-top:1.1cqw;font-size:2.3cqw;color:rgba(255,255,255,.9);}
   #tvSingleWrap .tvm-auto b{font-weight:700;}
   #tvSingleWrap .tvm-vin{color:rgba(255,255,255,.7);letter-spacing:.02em;}
   #tvSingleWrap .tvm-ojo{background:none;border:0;color:rgba(255,255,255,.35);cursor:pointer;vertical-align:middle;padding:0;}
-  #tvSingleWrap .tvm-ojo .material-symbols-outlined{font-size:1.6cqw;}
-  #tvSingleWrap .tvm-cards{margin-top:1.6cqw;display:grid;grid-template-columns:1fr 1fr;gap:.8cqw 1cqw;max-width:40cqw;}
-  #tvSingleWrap .tvm-card{display:flex;align-items:center;gap:1cqw;padding:.7cqw 1.2cqw;border-radius:1cqw;background:rgba(18,19,22,.74);border:.08cqw solid rgba(232,182,76,.3);backdrop-filter:blur(4px);}
+  #tvSingleWrap .tvm-ojo .material-symbols-outlined{font-size:2.3cqw;}
+  #tvSingleWrap .tvm-cards{margin-top:2cqw;display:grid;grid-template-columns:1fr 1fr;gap:1cqw 1.2cqw;max-width:54cqw;}
+  #tvSingleWrap .tvm-card{display:flex;align-items:center;gap:1.3cqw;padding:.9cqw 1.6cqw;border-radius:1.3cqw;background:rgba(18,19,22,.74);border:.08cqw solid rgba(232,182,76,.3);backdrop-filter:blur(4px);}
   #tvSingleWrap .tvm-card:first-child{grid-column:1/-1;}
-  #tvSingleWrap .tvm-ic{font-size:2.3cqw;color:var(--m-acc);flex:none;}
+  #tvSingleWrap .tvm-ic{font-size:3.3cqw;color:var(--m-acc);flex:none;}
   #tvSingleWrap .tvm-nav .tvm-ic{color:#E3B661;}
-  #tvSingleWrap .tvm-lbl{display:block;font-size:1cqw;color:rgba(255,255,255,.62);}
-  #tvSingleWrap .tvm-card b{display:block;font-size:1.5cqw;font-weight:700;line-height:1.15;}
+  #tvSingleWrap .tvm-lbl{display:block;font-size:1.4cqw;color:rgba(255,255,255,.62);}
+  #tvSingleWrap .tvm-card b{display:block;font-size:2.1cqw;font-weight:700;line-height:1.15;}
   #tvSingleWrap .tvm-pie{position:absolute;left:0;right:0;bottom:0;height:17%;display:flex;align-items:flex-end;justify-content:flex-end;gap:1.6cqw;padding:0 4.5cqw 1.3cqw 0;z-index:3;}
   #tvSingleWrap .tvm-nav .tvm-pie{padding-right:24cqw;}
   #tvSingleWrap .tvm-frase{flex:0 1 auto;text-align:left;}
     #tvSingleWrap .tvm-pie-ic{width:3.8cqw;height:3.8cqw;color:var(--m-acc);flex:none;}
   #tvSingleWrap .tvm-nav .tvm-pie-ic{color:#E3B661;}
-  #tvSingleWrap .tvm-frase-txt{display:block;font-size:1.85cqw;font-weight:600;line-height:1.2;transition:opacity .4s;}
+  #tvSingleWrap .tvm-frase-txt{display:block;font-size:2cqw;font-weight:600;line-height:1.2;transition:opacity .4s;}
   #tvSingleWrap .tvm-dots{display:flex;gap:.6cqw;align-self:flex-end;margin-bottom:.6cqw;}
   #tvSingleWrap .tvm-dots i{width:.6cqw;height:.6cqw;border-radius:50%;background:rgba(255,255,255,.3);}
   #tvSingleWrap .tvm-dots i.on{background:var(--m-acc);}
@@ -6315,7 +6319,8 @@ function tvAjustarAlto_(){
   // Con el modo TV la vista está escalada (transform: scale): pasamos el alto a la escala del diseño
   var vtv = document.getElementById('viewTv'), esc = 1;
   var mEsc = vtv && vtv.style.transform && vtv.style.transform.match(/scale\(([\d.]+)\)/); if(mEsc) esc = parseFloat(mEsc[1]) || 1;
-  var alto = ((window.visualViewport ? window.visualViewport.height : window.innerHeight) - top - 12) / esc;
+  var llena = w.classList.contains('tvm-on');
+  var alto = ((window.visualViewport ? window.visualViewport.height : window.innerHeight) - top - (llena ? 0 : 12)) / esc;
   document.documentElement.style.setProperty('--tv-alto', Math.max(320, Math.round(alto))+'px');
 }
 window.addEventListener('resize', function(){ setTimeout(tvAjustarAlto_, 60); });
@@ -6495,7 +6500,7 @@ function tvmAjustar_(){
     var info = st.querySelector('.tvm-info'), nom = st.querySelector('.tvm-cliente'); if(!info || !nom) return;
     var W = st.getBoundingClientRect().width; if(!W) return;
     info.style.transform = ''; nom.style.fontSize = '';
-    var maxW = W*0.60, base = W*0.052;
+    var maxW = W*0.58, base = W*0.076;
     var t = nom.firstChild ? nom.firstChild.textContent : '';
     nom.style.fontSize = base+'px';
     // el ancho del texto sin el botón de "familia"
@@ -6505,7 +6510,7 @@ function tvmAjustar_(){
     var rs = st.getBoundingClientRect(), ri = info.getBoundingClientRect();
     var limite = rs.top + rs.height*0.835;
     if(ri.bottom > limite){
-      var sc = Math.max(0.65, (limite - ri.top)/(ri.bottom - ri.top));
+      var sc = Math.max(0.5, (limite - ri.top)/(ri.bottom - ri.top));
       info.style.transform = 'scale('+sc+')';
     }
   }catch(e){}
